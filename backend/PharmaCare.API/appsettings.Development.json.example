@@ -1,0 +1,14 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=PharmaCareDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "Jwt": {
+    "Key": "REPLACE_WITH_AT_LEAST_32_CHAR_RANDOM_SECRET_KEY",
+    "Issuer": "PharmaCare.API",
+    "Audience": "PharmaCare.Client",
+    "AbsoluteLifetimeHours": 12
+  },
+  "Seed": {
+    "DefaultPassword": "PharmaCare@123"
+  }
+}
