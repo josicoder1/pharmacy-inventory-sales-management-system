@@ -1,0 +1,31 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+
+# Secrets & local environment config (NEVER commit secrets)
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.*
+!.env.example
+
+# SQL Server / local DB files
+*.mdf
+*.ldf
+*.ndf
+
+# Frontend (for upcoming React app)
+node_modules/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
