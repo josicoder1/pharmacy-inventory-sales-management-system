@@ -32,6 +32,10 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
 
+// Module 3: Purchasing & Stock Receiving
+builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
+
 // 3. Authentication (JWT Bearer + 30-minute sliding inactivity check in SessionActivityMiddleware)
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key must be configured via user-secrets or environment variables.");
