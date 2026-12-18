@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using PharmaCare.API.Exceptions;
 
 namespace PharmaCare.API.Middleware;
 
@@ -35,6 +36,7 @@ public class GlobalExceptionMiddleware
         var statusCode = ex switch
         {
             KeyNotFoundException => HttpStatusCode.NotFound,
+            ForbiddenAccessException => HttpStatusCode.Forbidden,
             UnauthorizedAccessException => HttpStatusCode.Unauthorized,
             ArgumentException => HttpStatusCode.BadRequest,
             InvalidOperationException => HttpStatusCode.Conflict,

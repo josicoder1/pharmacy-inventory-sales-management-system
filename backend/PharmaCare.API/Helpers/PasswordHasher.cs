@@ -27,12 +27,24 @@ public static class PasswordHasher
             return false;
 
         var parts = storedHash.Split('.');
-        if (parts.Length != 3 || !int.TryParse(parts[0], out int iterations))
+        if (parts.Length != 3 ||
+            !int.TryParse(parts[0], out int iterations) ||
+            iterations is < 10_000 or > 1_000_000)
             return false;
 
-        byte[] salt = Convert.FromBase64String(parts[1]);
-        byte[] expectedHash = Convert.FromBase64String(parts[2]);
-        byte[] actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, expectedHash.Length);
-        return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+        try
+        {
+            byte[] salt = Convert.FromBase64String(parts[1]);
+            byte[] expectedHash = Convert.FromBase64String(parts[2]);
+            if (salt.Length != SaltSize || expectedHash.Length != KeySize)
+                return false;
+
+            byte[] actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, KeySize);
+            return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }
