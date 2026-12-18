@@ -32,16 +32,35 @@ Web-based pharmacy inventory, purchasing, FEFO batch tracking, counter POS sales
    cp appsettings.Development.json.example appsettings.Development.json
    ```
    Update `ConnectionStrings:DefaultConnection` and set a strong 32+ character `Jwt:Key` (or use `dotnet user-secrets set "Jwt:Key" "..."`).
-3. **Create the initial EF Core migration (Phase 0 Lead, once) and apply to SQL Server:**
+3. **Apply the checked-in initial EF Core migration (from `backend/PharmaCare.API`):**
    ```bash
-   dotnet ef migrations add InitialCreate
    dotnet ef database update
    ```
+   To review the generated SQL before applying it:
+   ```bash
+   dotnet ef migrations script 0 InitialCreate --output InitialCreate.sql
+   ```
+   Later schema changes should use a new named migration instead of recreating `InitialCreate`.
 4. **Run the API & open Swagger:**
    ```bash
    dotnet run
    ```
    Browse to `https://localhost:<port>/swagger` (or check `GET /api/health`).
+
+## Implemented API foundation
+- `POST /api/auth/login`, authenticated logout, and change password
+- Medicine listing/search, role-filtered availability, create/update, and soft deactivation
+- `POST /api/sales` with transactional FEFO allocation, VAT on the discounted subtotal, prescription validation, discount approval, and payment checks
+- Swagger's **Authorize** button accepts the `Bearer` JWT returned by login
+
+The feature checklist in `BACKEND_TRACKER.md` remains the source of truth for endpoints not yet implemented and for end-to-end acceptance verification.
+
+## Backend tests
+Run the API and SQLite-backed sales rule tests from `backend/`:
+```bash
+dotnet test PharmaCare.sln
+```
+The test project uses the system SQLite native library. On Debian/Ubuntu, install `libsqlite3-dev` if `libsqlite3.so` is unavailable.
 
 ## Seeded Demo Accounts (Development)
 When running in `Development` after `dotnet ef database update`, `SeedData` creates:
