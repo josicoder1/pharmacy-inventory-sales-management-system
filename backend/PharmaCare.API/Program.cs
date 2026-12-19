@@ -31,6 +31,7 @@ builder.Services.AddScoped<IStockMovementService, StockMovementService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
+builder.Services.AddScoped<IReturnService, ReturnService>();
 
 // 3. Authentication (JWT Bearer + 30-minute sliding inactivity check in SessionActivityMiddleware)
 var jwtKey = builder.Configuration["Jwt:Key"]

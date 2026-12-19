@@ -28,4 +28,16 @@ public interface ISalesService
         int saleId,
         bool reprint,
         CancellationToken cancellationToken);
+    Task<IReadOnlyList<SaleSummaryResponse>> GetAllAsync(
+        DateTime? fromDate,
+        DateTime? toDate,
+        int? cashierUserId,
+        string? status,
+        string? receiptNumber,
+        CancellationToken cancellationToken);
+    Task<SaleDetailFullResponse> GetByIdAsync(int saleId, CancellationToken cancellationToken);
+    Task<CancelSaleResponse> CancelAsync(
+        int saleId,
+        CancelSaleRequest request,
+        CancellationToken cancellationToken);
 }
