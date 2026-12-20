@@ -171,6 +171,22 @@ public class StockReceiptService : IStockReceiptService
             throw new ArgumentException("At least one receipt line is required.");
         }
 
+        var supplierInvoiceNumber = string.IsNullOrWhiteSpace(request.SupplierInvoiceNumber)
+            ? null
+            : request.SupplierInvoiceNumber.Trim();
+        if (supplierInvoiceNumber is not null && supplierInvoiceNumber.Length > 50)
+        {
+            throw new ArgumentException("SupplierInvoiceNumber cannot exceed 50 characters.");
+        }
+
+        var notes = string.IsNullOrWhiteSpace(request.Notes)
+            ? null
+            : request.Notes.Trim();
+        if (notes is not null && notes.Length > 250)
+        {
+            throw new ArgumentException("Notes cannot exceed 250 characters.");
+        }
+
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
 
         var supplier = await _db.Suppliers
@@ -265,7 +281,8 @@ public class StockReceiptService : IStockReceiptService
                 throw new ArgumentException("Expired medicine cannot be received");
             }
 
-            if (!requestBatchKeys.Add((line.MedicineId, batchNumber.ToUpperInvariant())))
+            var upperBatchNumber = batchNumber.ToUpperInvariant();
+            if (!requestBatchKeys.Add((line.MedicineId, upperBatchNumber)))
             {
                 throw new InvalidOperationException(
                     $"Duplicate batch number '{batchNumber}' for medicine '{med.MedicineName}' within the same receipt.");
@@ -273,7 +290,7 @@ public class StockReceiptService : IStockReceiptService
 
             var batchExists = await _db.MedicineBatches
                 .AsNoTracking()
-                .AnyAsync(b => b.MedicineId == line.MedicineId && b.BatchNumber == batchNumber, cancellationToken);
+                .AnyAsync(b => b.MedicineId == line.MedicineId && b.BatchNumber.ToUpper() == upperBatchNumber, cancellationToken);
 
             if (batchExists)
             {
@@ -321,11 +338,9 @@ public class StockReceiptService : IStockReceiptService
             PurchaseOrderId = request.PurchaseOrderId,
             ReceivedBy = userId,
             ReceiptNumber = receiptNumber,
-            SupplierInvoiceNumber = string.IsNullOrWhiteSpace(request.SupplierInvoiceNumber)
-                ? null
-                : request.SupplierInvoiceNumber.Trim(),
+            SupplierInvoiceNumber = supplierInvoiceNumber,
             ReceiptDate = now,
-            Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim()
+            Notes = notes
         };
 
         var detailPairs = new List<(StockReceiptDetail Detail, StockReceiptLineRequest Line, string BatchNumber)>(normalizedLines.Count);
