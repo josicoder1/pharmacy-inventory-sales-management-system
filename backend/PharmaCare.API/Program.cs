@@ -31,6 +31,7 @@ builder.Services.AddScoped<IStockMovementService, StockMovementService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
+builder.Services.AddScoped<IReturnService, ReturnService>();
 
 // Module 3: Purchasing & Stock Receiving
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();

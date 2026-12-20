@@ -8,16 +8,36 @@ namespace PharmaCare.API.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/sales")]
-public sealed class SalesController : ControllerBase
+public sealed class SalesController(ISalesService sales) : ControllerBase
 {
-    private readonly ISalesService _sales;
+    private readonly ISalesService _sales = sales;
 
-    public SalesController(ISalesService sales)
+    [HttpGet]
+    [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
+    [ProducesResponseType<IReadOnlyList<SaleSummaryResponse>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<SaleSummaryResponse>>> GetAll(
+        [FromQuery] DateTime? fromDate,
+        [FromQuery] DateTime? toDate,
+        [FromQuery] int? cashierUserId,
+        [FromQuery] string? status,
+        [FromQuery] string? receiptNumber,
+        CancellationToken cancellationToken)
     {
-        _sales = sales;
+        return Ok(await _sales.GetAllAsync(fromDate, toDate, cashierUserId, status, receiptNumber, cancellationToken));
+    }
+
+    [HttpGet("{saleId:int}")]
+    [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
+    [ProducesResponseType<SaleDetailFullResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<SaleDetailFullResponse>> GetById(
+        int saleId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _sales.GetByIdAsync(saleId, cancellationToken));
     }
 
     [HttpGet("{saleId:int}/receipt")]
+    [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
     [ProducesResponseType<SaleReceiptResponse>(StatusCodes.Status200OK)]
     public async Task<ActionResult<SaleReceiptResponse>> GetReceipt(
         int saleId,
@@ -28,12 +48,24 @@ public sealed class SalesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
     [ProducesResponseType<SaleResponse>(StatusCodes.Status201Created)]
     public async Task<ActionResult<SaleResponse>> Create(
         CreateSaleRequest request,
         CancellationToken cancellationToken)
     {
         var sale = await _sales.CreateAsync(request, cancellationToken);
-        return CreatedAtAction(nameof(GetReceipt), new { saleId = sale.SaleId }, sale);
+        return CreatedAtAction(nameof(GetById), new { saleId = sale.SaleId }, sale);
+    }
+
+    [HttpPost("{saleId:int}/cancel")]
+    [Authorize(Roles = "Administrator,Pharmacist")]
+    [ProducesResponseType<CancelSaleResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<CancelSaleResponse>> Cancel(
+        int saleId,
+        CancelSaleRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _sales.CancelAsync(saleId, request, cancellationToken));
     }
 }
