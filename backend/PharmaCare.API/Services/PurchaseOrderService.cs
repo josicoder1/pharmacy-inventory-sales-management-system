@@ -127,7 +127,30 @@ public class PurchaseOrderService : IPurchaseOrderService
 
     public async Task<PurchaseOrderDetailDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var po = await _db.PurchaseOrders
+        var po = await BuildDetailQuery()
+            .FirstOrDefaultAsync(p => p.PurchaseOrderId == id, cancellationToken)
+            ?? throw new KeyNotFoundException($"Purchase order {id} was not found.");
+
+        var receiptHeader = await GetReceiptHeaderAsync(cancellationToken);
+        return MapDetailDto(po, receiptHeader);
+    }
+
+    public async Task<IReadOnlyList<PurchaseOrderDetailDto>> GetReceivableAsync(CancellationToken cancellationToken = default)
+    {
+        var receivableStatuses = new[] { "Approved", "Partially received" };
+
+        var pos = await BuildDetailQuery()
+            .Where(p => receivableStatuses.Contains(p.Status))
+            .OrderByDescending(p => p.OrderDate)
+            .ThenByDescending(p => p.PurchaseOrderId)
+            .ToListAsync(cancellationToken);
+
+        var receiptHeader = await GetReceiptHeaderAsync(cancellationToken);
+        return pos.Select(po => MapDetailDto(po, receiptHeader)).ToList();
+    }
+
+    private IQueryable<PurchaseOrder> BuildDetailQuery() =>
+        _db.PurchaseOrders
             .AsNoTracking()
             .Include(p => p.Supplier)
             .Include(p => p.CreatedByUser)
@@ -138,12 +161,10 @@ public class PurchaseOrderService : IPurchaseOrderService
             .Include(p => p.Details)
                 .ThenInclude(d => d.StockReceiptDetails)
             .Include(p => p.StockReceipts)
-                .ThenInclude(sr => sr.Details)
-            .FirstOrDefaultAsync(p => p.PurchaseOrderId == id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Purchase order {id} was not found.");
+                .ThenInclude(sr => sr.Details);
 
-        var receiptHeader = await GetReceiptHeaderAsync(cancellationToken);
-
+    private static PurchaseOrderDetailDto MapDetailDto(PurchaseOrder po, string receiptHeader)
+    {
         var lines = po.Details
             .OrderBy(d => d.PurchaseOrderDetailId)
             .Select(d =>
