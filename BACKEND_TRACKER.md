@@ -37,10 +37,10 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified in Swagge
 - [ ] **US-07** Medicine search (`/api/medicines/search`) + role-filtered availability (`/api/medicines/{id}/availability`: batches for Admin/Pharmacist, total only for Cashier)
 
 ## Module 3 — Purchasing & Stock Receiving (Owner: Pawlos Diriba | Branch: `feat/m3-purchasing-receiving`)
-- [ ] **US-21** Draft PO CRUD (`/api/purchase-orders`, `suggested-reorder`, unique `OrderNumber`, edit/delete blocked after Draft `BR-16`)
-- [ ] **US-22** Admin-only PO Approve & Cancel (`/approve`, `/cancel` with reason, 403 for Pharmacist/Cashier)
-- [ ] **US-06** Direct stock delivery (`/api/stock-receipts`, reject `ExpiryDate <= Today` `BR-04`, unique batch per medicine, `CostPrice > 0`, `StockMovements` `Receipt`)
-- [ ] **US-23** PO-linked receiving (Approved/Partially received only, supplier/medicine match, partial/full status transition)
+- [x] **US-21** Draft PO CRUD (`/api/purchase-orders`, `suggested-reorder`, unique `OrderNumber`, edit/delete blocked after Draft `BR-16`)
+- [x] **US-22** Admin-only PO Approve & Cancel (`/approve`, `/cancel` with reason, 403 for Pharmacist/Cashier)
+- [x] **US-06** Direct stock delivery (`/api/stock-receipts`, reject `ExpiryDate <= Today` `BR-04`, unique batch per medicine, `CostPrice > 0`, `StockMovements` `Receipt`)
+- [x] **US-23** PO-linked receiving (Approved/Partially received only, supplier/medicine match, partial/full status transition)
 
 ## Module 4 — Sales POS, FEFO, Cancellations & Returns (Owner: Borifan Dabasa Erkisa | Branch: `feat/m4-sales-pos-returns`)
 - [ ] **US-11** Atomic multi-item sale (`POST /api/sales`, **FEFO** earliest-expiry deduction `BR-05`, VAT on discounted total `BR-10`)
