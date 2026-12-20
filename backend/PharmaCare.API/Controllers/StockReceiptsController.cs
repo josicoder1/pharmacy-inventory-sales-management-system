@@ -8,7 +8,7 @@ namespace PharmaCare.API.Controllers;
 [ApiController]
 [Route("api/stock-receipts")]
 [Authorize(Roles = "Administrator,Pharmacist")]
-public class StockReceiptsController : ControllerBase
+public sealed class StockReceiptsController : ControllerBase
 {
     private readonly IStockReceiptService _stockReceiptService;
 
@@ -18,6 +18,7 @@ public class StockReceiptsController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<StockReceiptSummaryDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<StockReceiptSummaryDto>>> GetAll(
         [FromQuery] int? supplierId,
         [FromQuery] int? purchaseOrderId,
@@ -30,6 +31,8 @@ public class StockReceiptsController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<StockReceiptDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StockReceiptDetailDto>> GetById(int id, CancellationToken cancellationToken)
     {
         var item = await _stockReceiptService.GetByIdAsync(id, cancellationToken);
@@ -37,6 +40,10 @@ public class StockReceiptsController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType<StockReceiptDetailDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<StockReceiptDetailDto>> Create(
         [FromBody] CreateStockReceiptRequest request,
         CancellationToken cancellationToken)

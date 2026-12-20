@@ -38,8 +38,21 @@ public class PurchaseOrderService : IPurchaseOrderService
 
         if (!string.IsNullOrWhiteSpace(status))
         {
-            var normalizedStatus = status.Trim();
-            query = query.Where(po => po.Status == normalizedStatus);
+            var statuses = status
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(NormalizeStatusFilter)
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            if (statuses.Count == 1)
+            {
+                var singleStatus = statuses[0];
+                query = query.Where(po => po.Status == singleStatus);
+            }
+            else if (statuses.Count > 1)
+            {
+                query = query.Where(po => statuses.Contains(po.Status));
+            }
         }
 
         if (supplierId.HasValue)
@@ -114,7 +127,30 @@ public class PurchaseOrderService : IPurchaseOrderService
 
     public async Task<PurchaseOrderDetailDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var po = await _db.PurchaseOrders
+        var po = await BuildDetailQuery()
+            .FirstOrDefaultAsync(p => p.PurchaseOrderId == id, cancellationToken)
+            ?? throw new KeyNotFoundException($"Purchase order {id} was not found.");
+
+        var receiptHeader = await GetReceiptHeaderAsync(cancellationToken);
+        return MapDetailDto(po, receiptHeader);
+    }
+
+    public async Task<IReadOnlyList<PurchaseOrderDetailDto>> GetReceivableAsync(CancellationToken cancellationToken = default)
+    {
+        var receivableStatuses = new[] { "Approved", "Partially received" };
+
+        var pos = await BuildDetailQuery()
+            .Where(p => receivableStatuses.Contains(p.Status))
+            .OrderByDescending(p => p.OrderDate)
+            .ThenByDescending(p => p.PurchaseOrderId)
+            .ToListAsync(cancellationToken);
+
+        var receiptHeader = await GetReceiptHeaderAsync(cancellationToken);
+        return pos.Select(po => MapDetailDto(po, receiptHeader)).ToList();
+    }
+
+    private IQueryable<PurchaseOrder> BuildDetailQuery() =>
+        _db.PurchaseOrders
             .AsNoTracking()
             .Include(p => p.Supplier)
             .Include(p => p.CreatedByUser)
@@ -124,11 +160,11 @@ public class PurchaseOrderService : IPurchaseOrderService
                 .ThenInclude(d => d.Medicine)
             .Include(p => p.Details)
                 .ThenInclude(d => d.StockReceiptDetails)
-            .FirstOrDefaultAsync(p => p.PurchaseOrderId == id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Purchase order {id} was not found.");
+            .Include(p => p.StockReceipts)
+                .ThenInclude(sr => sr.Details);
 
-        var receiptHeader = await GetReceiptHeaderAsync(cancellationToken);
-
+    private static PurchaseOrderDetailDto MapDetailDto(PurchaseOrder po, string receiptHeader)
+    {
         var lines = po.Details
             .OrderBy(d => d.PurchaseOrderDetailId)
             .Select(d =>
@@ -181,7 +217,19 @@ public class PurchaseOrderService : IPurchaseOrderService
             TotalQuantityReceived = totalReceived,
             TotalOutstandingQuantity = Math.Max(0, totalOrdered - totalReceived),
             EstimatedTotal = lines.Sum(l => l.LineTotal ?? 0m),
-            Lines = lines
+            Lines = lines,
+            Receipts = po.StockReceipts
+                .OrderByDescending(sr => sr.ReceiptDate)
+                .ThenByDescending(sr => sr.StockReceiptId)
+                .Select(sr => new LinkedReceiptSummaryDto
+                {
+                    StockReceiptId = sr.StockReceiptId,
+                    ReceiptNumber = sr.ReceiptNumber,
+                    SupplierInvoiceNumber = sr.SupplierInvoiceNumber,
+                    ReceiptDate = sr.ReceiptDate,
+                    TotalQuantityReceived = sr.Details.Sum(d => d.QuantityReceived)
+                })
+                .ToList()
         };
     }
 
@@ -201,6 +249,11 @@ public class PurchaseOrderService : IPurchaseOrderService
                 m.DosageForm,
                 m.Unit,
                 CategoryName = m.Category.CategoryName,
+                m.SellingPrice,
+                LastUnitCost = m.Batches
+                    .OrderByDescending(b => b.BatchId)
+                    .Select(b => (decimal?)b.CostPrice)
+                    .FirstOrDefault(),
                 m.ReorderLevel,
                 AvailableQuantity = m.Batches
                     .Where(b => b.ExpiryDate > today && b.RemainingQuantity > 0)
@@ -221,6 +274,8 @@ public class PurchaseOrderService : IPurchaseOrderService
                 DosageForm = x.DosageForm,
                 Unit = x.Unit,
                 CategoryName = x.CategoryName,
+                SellingPrice = x.SellingPrice,
+                LastUnitCost = x.LastUnitCost,
                 ReorderLevel = x.ReorderLevel,
                 AvailableQuantity = x.AvailableQuantity,
                 SuggestedQuantity = Math.Max(1, (x.ReorderLevel * 2) - x.AvailableQuantity)
@@ -441,6 +496,16 @@ public class PurchaseOrderService : IPurchaseOrderService
 
     private int RequireCurrentUserId() =>
         _currentUser.UserId ?? throw new UnauthorizedAccessException("Authenticated user context is required.");
+
+    private static string NormalizeStatusFilter(string value) => value.ToLowerInvariant() switch
+    {
+        "draft" => "Draft",
+        "approved" => "Approved",
+        "partially received" => "Partially received",
+        "received" => "Received",
+        "cancelled" => "Cancelled",
+        _ => value
+    };
 
     private async Task<string> GetReceiptHeaderAsync(CancellationToken cancellationToken)
     {

@@ -8,7 +8,7 @@ namespace PharmaCare.API.Controllers;
 [ApiController]
 [Route("api/purchase-orders")]
 [Authorize(Roles = "Administrator,Pharmacist")]
-public class PurchaseOrdersController : ControllerBase
+public sealed class PurchaseOrdersController : ControllerBase
 {
     private readonly IPurchaseOrderService _purchaseOrderService;
 
@@ -18,6 +18,7 @@ public class PurchaseOrdersController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<PurchaseOrderSummaryDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<PurchaseOrderSummaryDto>>> GetAll(
         [FromQuery] string? status,
         [FromQuery] int? supplierId,
@@ -29,7 +30,16 @@ public class PurchaseOrdersController : ControllerBase
         return Ok(items);
     }
 
+    [HttpGet("receivable")]
+    [ProducesResponseType<IReadOnlyList<PurchaseOrderDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<PurchaseOrderDetailDto>>> GetReceivable(CancellationToken cancellationToken)
+    {
+        var items = await _purchaseOrderService.GetReceivableAsync(cancellationToken);
+        return Ok(items);
+    }
+
     [HttpGet("suggested-reorder")]
+    [ProducesResponseType<IReadOnlyList<SuggestedReorderItemDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<SuggestedReorderItemDto>>> GetSuggestedReorder(CancellationToken cancellationToken)
     {
         var items = await _purchaseOrderService.GetSuggestedReorderAsync(cancellationToken);
@@ -37,6 +47,8 @@ public class PurchaseOrdersController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<PurchaseOrderDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PurchaseOrderDetailDto>> GetById(int id, CancellationToken cancellationToken)
     {
         var item = await _purchaseOrderService.GetByIdAsync(id, cancellationToken);
@@ -44,6 +56,9 @@ public class PurchaseOrdersController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType<PurchaseOrderDetailDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PurchaseOrderDetailDto>> Create(
         [FromBody] CreatePurchaseOrderRequest request,
         CancellationToken cancellationToken)
@@ -53,6 +68,10 @@ public class PurchaseOrdersController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [ProducesResponseType<PurchaseOrderDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PurchaseOrderDetailDto>> Update(
         int id,
         [FromBody] UpdatePurchaseOrderRequest request,
@@ -63,6 +82,9 @@ public class PurchaseOrdersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         await _purchaseOrderService.DeleteAsync(id, cancellationToken);
@@ -71,6 +93,10 @@ public class PurchaseOrdersController : ControllerBase
 
     [HttpPost("{id:int}/approve")]
     [Authorize(Roles = "Administrator")]
+    [ProducesResponseType<PurchaseOrderDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PurchaseOrderDetailDto>> Approve(int id, CancellationToken cancellationToken)
     {
         var approved = await _purchaseOrderService.ApproveAsync(id, cancellationToken);
@@ -79,6 +105,11 @@ public class PurchaseOrdersController : ControllerBase
 
     [HttpPost("{id:int}/cancel")]
     [Authorize(Roles = "Administrator")]
+    [ProducesResponseType<PurchaseOrderDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PurchaseOrderDetailDto>> Cancel(
         int id,
         [FromBody] CancelPurchaseOrderRequest request,

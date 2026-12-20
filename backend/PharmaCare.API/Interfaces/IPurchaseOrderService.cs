@@ -13,6 +13,8 @@ public interface IPurchaseOrderService
 
     Task<PurchaseOrderDetailDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<PurchaseOrderDetailDto>> GetReceivableAsync(CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<SuggestedReorderItemDto>> GetSuggestedReorderAsync(CancellationToken cancellationToken = default);
 
     Task<PurchaseOrderDetailDto> CreateAsync(CreatePurchaseOrderRequest request, CancellationToken cancellationToken = default);

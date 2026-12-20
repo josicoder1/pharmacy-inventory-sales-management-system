@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PharmaCare.API.Data;
+using PharmaCare.API.DTOs;
 using PharmaCare.API.DTOs.PurchaseOrders;
 using PharmaCare.API.DTOs.StockReceipts;
 using PharmaCare.API.Entities;
@@ -33,6 +34,8 @@ public sealed class PurchasingAndReceivingTests
         var partial = Assert.Single(suggestions, x => x.MedicineId == database.PartialStockMedicineId);
         Assert.Equal(8, partial.AvailableQuantity);
         Assert.Equal(22, partial.SuggestedQuantity);
+        Assert.Equal(55m, partial.LastUnitCost);
+        Assert.Equal(180m, partial.SellingPrice);
     }
 
     [Fact]
@@ -290,6 +293,159 @@ public sealed class PurchasingAndReceivingTests
 
         var receiptList = await srService.GetAllAsync(database.ActiveSupplierId, po.PurchaseOrderId, null, null);
         Assert.Equal(2, receiptList.Count);
+
+        var poDetail = await poService.GetByIdAsync(po.PurchaseOrderId);
+        Assert.Equal(2, poDetail.Receipts.Count);
+        Assert.Equal(15, poDetail.Receipts.Sum(r => r.TotalQuantityReceived));
+    }
+
+    [Fact]
+    public async Task PurchaseOrder_GetReceivableAndMultiStatusFilter_ReturnsApprovedAndPartialOnly()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var poService = database.PurchaseOrderService();
+        var srService = database.StockReceiptService();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+
+        var draftPo = await poService.CreateAsync(new CreatePurchaseOrderRequest
+        {
+            SupplierId = database.ActiveSupplierId,
+            Lines = [new PurchaseOrderLineRequest { MedicineId = database.LowStockMedicineId, QuantityOrdered = 5, UnitCost = 40m }]
+        });
+
+        var approvedPo = await poService.CreateAsync(new CreatePurchaseOrderRequest
+        {
+            SupplierId = database.ActiveSupplierId,
+            Lines = [new PurchaseOrderLineRequest { MedicineId = database.LowStockMedicineId, QuantityOrdered = 10, UnitCost = 40m }]
+        });
+        approvedPo = await poService.ApproveAsync(approvedPo.PurchaseOrderId);
+
+        var partialPo = await poService.CreateAsync(new CreatePurchaseOrderRequest
+        {
+            SupplierId = database.ActiveSupplierId,
+            Lines = [new PurchaseOrderLineRequest { MedicineId = database.PartialStockMedicineId, QuantityOrdered = 10, UnitCost = 60m }]
+        });
+        partialPo = await poService.ApproveAsync(partialPo.PurchaseOrderId);
+        var partialLine = Assert.Single(partialPo.Lines);
+
+        await srService.CreateAsync(new CreateStockReceiptRequest
+        {
+            SupplierId = database.ActiveSupplierId,
+            PurchaseOrderId = partialPo.PurchaseOrderId,
+            Lines =
+            [
+                new StockReceiptLineRequest
+                {
+                    PurchaseOrderDetailId = partialLine.PurchaseOrderDetailId,
+                    MedicineId = partialLine.MedicineId,
+                    BatchNumber = "PART-01",
+                    ExpiryDate = today.AddDays(90),
+                    QuantityReceived = 4,
+                    CostPrice = 60m
+                }
+            ]
+        });
+
+        var approvedToCancel = await poService.CreateAsync(new CreatePurchaseOrderRequest
+        {
+            SupplierId = database.ActiveSupplierId,
+            Lines = [new PurchaseOrderLineRequest { MedicineId = database.LowStockMedicineId, QuantityOrdered = 3 }]
+        });
+        await poService.ApproveAsync(approvedToCancel.PurchaseOrderId);
+        var cancelledApproved = await poService.CancelAsync(
+            approvedToCancel.PurchaseOrderId,
+            new CancelPurchaseOrderRequest { CancellationReason = "Supplier out of stock" });
+        Assert.Equal("Cancelled", cancelledApproved.Status);
+
+        var receivable = await poService.GetReceivableAsync();
+        Assert.Equal(2, receivable.Count);
+        Assert.Contains(receivable, p => p.PurchaseOrderId == approvedPo.PurchaseOrderId && p.TotalOutstandingQuantity == 10);
+        Assert.Contains(receivable, p => p.PurchaseOrderId == partialPo.PurchaseOrderId && p.TotalOutstandingQuantity == 6);
+        Assert.DoesNotContain(receivable, p => p.PurchaseOrderId == draftPo.PurchaseOrderId || p.PurchaseOrderId == approvedToCancel.PurchaseOrderId);
+
+        var filtered = await poService.GetAllAsync("approved,partially received", null, null, null);
+        Assert.Equal(2, filtered.Count);
+    }
+
+    [Fact]
+    public async Task StockReceipt_CaseInsensitiveBatchCheckAndSaleFefoIntegration_WorksEndToEnd()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var srService = database.StockReceiptService();
+        var salesService = database.SalesService();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+
+        // Receive two batches with different expiry dates
+        await srService.CreateAsync(new CreateStockReceiptRequest
+        {
+            SupplierId = database.ActiveSupplierId,
+            SupplierInvoiceNumber = "INV-FEFO-1",
+            Lines =
+            [
+                new StockReceiptLineRequest
+                {
+                    MedicineId = database.LowStockMedicineId,
+                    BatchNumber = "M3-LATE",
+                    ExpiryDate = today.AddDays(300),
+                    QuantityReceived = 10,
+                    CostPrice = 50m
+                },
+                new StockReceiptLineRequest
+                {
+                    MedicineId = database.LowStockMedicineId,
+                    BatchNumber = "M3-EARLY",
+                    ExpiryDate = today.AddDays(45),
+                    QuantityReceived = 4,
+                    CostPrice = 50m
+                }
+            ]
+        });
+
+        // Case-insensitive duplicate batch check (SQLite & SQL Server consistency)
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            srService.CreateAsync(new CreateStockReceiptRequest
+            {
+                SupplierId = database.ActiveSupplierId,
+                Lines =
+                [
+                    new StockReceiptLineRequest
+                    {
+                        MedicineId = database.LowStockMedicineId,
+                        BatchNumber = "m3-early",
+                        ExpiryDate = today.AddDays(60),
+                        QuantityReceived = 2,
+                        CostPrice = 50m
+                    }
+                ]
+            }));
+
+        // Sell 6 units via Module 4 SalesService: must deduct 4 from M3-EARLY first, then 2 from M3-LATE
+        var sale = await salesService.CreateAsync(new CreateSaleRequest
+        {
+            Items = [new SaleItemRequest { MedicineId = database.LowStockMedicineId, Quantity = 6 }],
+            DiscountPercent = 0m,
+            PaymentMethod = "Cash",
+            AmountReceived = 1000m
+        }, default);
+
+        Assert.True(sale.SaleId > 0);
+        Assert.Equal(828m, sale.GrandTotal); // 6 * 120 = 720 + 15% VAT (108) = 828
+        var persistedSale = await database.Db.Sales.SingleAsync(s => s.SaleId == sale.SaleId);
+        Assert.Equal("Completed", persistedSale.Status);
+
+        var batches = await database.Db.MedicineBatches
+            .Where(b => b.MedicineId == database.LowStockMedicineId)
+            .OrderBy(b => b.ExpiryDate)
+            .ToListAsync();
+        Assert.Equal("M3-EARLY", batches[0].BatchNumber);
+        Assert.Equal(0, batches[0].RemainingQuantity);
+        Assert.Equal("M3-LATE", batches[1].BatchNumber);
+        Assert.Equal(8, batches[1].RemainingQuantity);
+
+        var movements = await database.Db.StockMovements.ToListAsync();
+        Assert.Equal(2, movements.Count(m => m.MovementType == "Receipt"));
+        Assert.Equal(2, movements.Count(m => m.MovementType == "Sale"));
+        Assert.Equal(8, movements.Sum(m => m.QuantityChange)); // +14 received - 6 sold
     }
 
     private sealed class TestDatabase : IAsyncDisposable
@@ -473,6 +629,14 @@ public sealed class PurchasingAndReceivingTests
             new(
                 Db,
                 new TestCurrentUser(UserId, "Pharmacist"),
+                new StockMovementService(Db),
+                new AuditService(Db));
+
+        public SalesService SalesService() =>
+            new(
+                Db,
+                new TestCurrentUser(UserId, "Pharmacist"),
+                new TestSettings(),
                 new StockMovementService(Db),
                 new AuditService(Db));
 

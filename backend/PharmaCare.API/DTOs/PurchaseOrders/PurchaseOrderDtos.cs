@@ -80,6 +80,15 @@ public class PurchaseOrderLineDto
     public decimal? LineTotal { get; set; }
 }
 
+public class LinkedReceiptSummaryDto
+{
+    public int StockReceiptId { get; set; }
+    public string ReceiptNumber { get; set; } = string.Empty;
+    public string? SupplierInvoiceNumber { get; set; }
+    public DateTime ReceiptDate { get; set; }
+    public int TotalQuantityReceived { get; set; }
+}
+
 public class PurchaseOrderDetailDto
 {
     public int PurchaseOrderId { get; set; }
@@ -116,6 +125,7 @@ public class PurchaseOrderDetailDto
     public decimal EstimatedTotal { get; set; }
 
     public List<PurchaseOrderLineDto> Lines { get; set; } = new();
+    public List<LinkedReceiptSummaryDto> Receipts { get; set; } = new();
 }
 
 public class SuggestedReorderItemDto
@@ -127,6 +137,8 @@ public class SuggestedReorderItemDto
     public string DosageForm { get; set; } = string.Empty;
     public string Unit { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
+    public decimal SellingPrice { get; set; }
+    public decimal? LastUnitCost { get; set; }
     public int ReorderLevel { get; set; }
     public int AvailableQuantity { get; set; }
     public int SuggestedQuantity { get; set; }
