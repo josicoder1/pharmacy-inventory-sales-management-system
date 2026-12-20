@@ -27,12 +27,16 @@ public sealed class AuthService : IAuthService
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
+        var username = request.Username.Trim();
         var user = await _db.Users
             .Include(x => x.Role)
-            .SingleOrDefaultAsync(x => x.Username == request.Username, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Username == username, cancellationToken);
 
-        if (user is null || !user.IsActive || !PasswordHasher.Verify(request.Password, user.PasswordHash))
-            throw new UnauthorizedAccessException("Invalid username or password.");
+        if (user is null || !PasswordHasher.Verify(request.Password, user.PasswordHash))
+            throw new UnauthorizedAccessException("Invalid username or password");
+
+        if (!user.IsActive)
+            throw new UnauthorizedAccessException("Account is inactive");
 
         var token = _tokens.GenerateToken(user, user.Role.RoleName);
         _sessions.StartSession(token.SessionId);
@@ -46,6 +50,26 @@ public sealed class AuthService : IAuthService
             user.Username,
             user.FullName,
             user.Role.RoleName);
+    }
+
+    public async Task<CurrentUserResponse> GetCurrentUserAsync(int userId, CancellationToken cancellationToken)
+    {
+        var user = await _db.Users
+            .AsNoTracking()
+            .Include(x => x.Role)
+            .SingleOrDefaultAsync(x => x.UserId == userId, cancellationToken)
+            ?? throw new KeyNotFoundException("User was not found.");
+
+        if (!user.IsActive)
+            throw new UnauthorizedAccessException("Account is inactive");
+
+        return new CurrentUserResponse(
+            user.UserId,
+            user.Username,
+            user.FullName,
+            user.RoleId,
+            user.Role.RoleName,
+            user.IsActive);
     }
 
     public async Task ChangePasswordAsync(

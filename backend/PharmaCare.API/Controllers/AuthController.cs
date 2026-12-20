@@ -31,6 +31,16 @@ public sealed class AuthController : ControllerBase
     }
 
     [Authorize]
+    [HttpGet("me")]
+    [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<CurrentUserResponse>> Me(CancellationToken cancellationToken)
+    {
+        var userId = _currentUser.UserId
+            ?? throw new UnauthorizedAccessException("Authenticated user identity is missing.");
+        return Ok(await _auth.GetCurrentUserAsync(userId, cancellationToken));
+    }
+
+    [Authorize]
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public IActionResult Logout()
