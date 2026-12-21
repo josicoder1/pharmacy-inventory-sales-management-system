@@ -104,7 +104,7 @@ public sealed class StockAdjustmentService : IStockAdjustmentService
             var adjustment = new StockAdjustment
             {
                 PerformedBy = userId,
-                AdjustmentDate = DateTime.Now,
+                AdjustmentDate = AppClock.Now,
                 AdjustmentType = adjustmentType,
                 Reason = reason
             };

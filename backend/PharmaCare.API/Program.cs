@@ -40,7 +40,12 @@ builder.Services.AddScoped<IReturnService, ReturnService>();
 // Module 3: Purchasing & Stock Receiving
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
+// Module 5: Stock Control, Alerts & Reports
 builder.Services.AddScoped<IStockAdjustmentService, StockAdjustmentService>();
+builder.Services.AddScoped<IStocktakeService, StocktakeService>();
+builder.Services.AddScoped<IMovementHistoryService, MovementHistoryService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // 3. Authentication (JWT Bearer)
 var jwtKey = builder.Configuration["Jwt:Key"]
