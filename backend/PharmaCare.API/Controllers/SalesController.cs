@@ -15,6 +15,7 @@ public sealed class SalesController(ISalesService sales) : ControllerBase
     [HttpGet]
     [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
     [ProducesResponseType<IReadOnlyList<SaleSummaryResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<IReadOnlyList<SaleSummaryResponse>>> GetAll(
         [FromQuery] DateTime? fromDate,
         [FromQuery] DateTime? toDate,
@@ -29,6 +30,9 @@ public sealed class SalesController(ISalesService sales) : ControllerBase
     [HttpGet("{saleId:int}")]
     [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
     [ProducesResponseType<SaleDetailFullResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SaleDetailFullResponse>> GetById(
         int saleId,
         CancellationToken cancellationToken)
@@ -39,6 +43,9 @@ public sealed class SalesController(ISalesService sales) : ControllerBase
     [HttpGet("{saleId:int}/receipt")]
     [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
     [ProducesResponseType<SaleReceiptResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SaleReceiptResponse>> GetReceipt(
         int saleId,
         [FromQuery] bool reprint,
@@ -50,6 +57,10 @@ public sealed class SalesController(ISalesService sales) : ControllerBase
     [HttpPost]
     [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
     [ProducesResponseType<SaleResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<SaleResponse>> Create(
         CreateSaleRequest request,
         CancellationToken cancellationToken)
@@ -61,6 +72,11 @@ public sealed class SalesController(ISalesService sales) : ControllerBase
     [HttpPost("{saleId:int}/cancel")]
     [Authorize(Roles = "Administrator,Pharmacist")]
     [ProducesResponseType<CancelSaleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CancelSaleResponse>> Cancel(
         int saleId,
         CancelSaleRequest request,
