@@ -5,6 +5,7 @@ namespace PharmaCare.API.Interfaces;
 public interface IAuthService
 {
     Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
+    Task<CurrentUserResponse> GetCurrentUserAsync(int userId, CancellationToken cancellationToken);
     Task ChangePasswordAsync(int userId, ChangePasswordRequest request, CancellationToken cancellationToken);
 }
 

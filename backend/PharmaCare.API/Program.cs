@@ -37,6 +37,11 @@ builder.Services.AddScoped<IMedicineService, MedicineService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
 builder.Services.AddScoped<IReturnService, ReturnService>();
 
+// Module 1: Auth, Users, Settings & Audit
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
+builder.Services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
+
 // Module 3: Purchasing & Stock Receiving
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
@@ -143,7 +148,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// 7. Seed database when requested or in Development
+
 if (args.Contains("--seed") || app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
@@ -152,7 +157,16 @@ if (args.Contains("--seed") || app.Environment.IsDevelopment())
 
     if (await db.Database.CanConnectAsync())
     {
-        await SeedData.InitializeAsync(app.Services, app.Configuration);
+        var pending = await db.Database.GetPendingMigrationsAsync();
+        if (!pending.Any())
+        {
+            await SeedData.InitializeAsync(app.Services, app.Configuration);
+        }
+        else
+        {
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            logger.LogWarning("Skipping SeedData because {Count} EF Core migration(s) are pending. Run 'dotnet ef database update'.", pending.Count());
+        }
     }
 }
 

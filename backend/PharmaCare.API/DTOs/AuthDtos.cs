@@ -7,9 +7,17 @@ public sealed class LoginRequest
     [Required, StringLength(50, MinimumLength = 1)]
     public string Username { get; init; } = string.Empty;
 
-    [Required, StringLength(200, MinimumLength = 8)]
+    [Required, StringLength(200, MinimumLength = 1)]
     public string Password { get; init; } = string.Empty;
 }
+
+public sealed record CurrentUserResponse(
+    int UserId,
+    string Username,
+    string FullName,
+    int RoleId,
+    string Role,
+    bool IsActive);
 
 public sealed record LoginResponse(
     string AccessToken,
