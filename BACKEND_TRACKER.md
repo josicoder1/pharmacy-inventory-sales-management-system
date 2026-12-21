@@ -19,16 +19,16 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified in Swagge
 - [x] Shared interfaces & services implemented (`ICurrentUserService`, `IAuditService`, `ISettingsService`, `IStockMovementService`)
 - [x] Password hashing helper (`PasswordHasher`), JWT token + 30-min inactivity session middleware, Global Exception Middleware, CORS & Swagger configured
 - [x] Idempotent `SeedData` (`Administrator`, `Pharmacist`, `Cashier`, `SystemSettings` row `1`, demo accounts)
-- [ ] Initial EF Core migration generated & applied to local SQL Server (`dotnet ef migrations add InitialCreate && dotnet ef database update`)
+- [x] Initial EF Core migration generated (`20261218181114_InitialCreate` checked in; apply locally with `dotnet ef database update`)
 
 ---
 
 ## Module 1 — Auth, Users, Settings & Audit (Owner: Yoseph Tadesse | Branch: `feat/m1-auth-settings-audit`)
-- [ ] **US-01** `POST /api/auth/login` + `logout` + hashed password check + inactive account block + **30-min inactivity timeout**
-- [ ] **US-02** User CRUD (`GET/POST/PUT/PATCH status /api/users`, unique username, >= 8 char password, 403 non-Admin)
-- [ ] **US-20** `POST /api/auth/change-password` (all roles, >= 8 chars, != current)
-- [ ] **US-29** `GET /api/audit-logs` (filter by user/action/date, append-only, 403 non-Admin)
-- [ ] **US-30** `GET/PUT /api/settings` (`VATRate` 0–100, `NearExpiryDays` 1–365, `MaxCashierDiscount` 0–100, `ReceiptHeader`)
+- [x] **US-01** `POST /api/auth/login` + `GET /api/auth/me` + `POST /api/auth/logout` + hashed password check + distinct `"Account is inactive"` block + **30-min inactivity timeout**
+- [x] **US-02** User CRUD (`GET/POST/PUT/PATCH status /api/users`, `GET /api/users/roles`, unique username, >= 8 char password, self-deactivation guard, 403 non-Admin)
+- [x] **US-20** `POST /api/auth/change-password` (all roles, >= 8 chars, != current)
+- [x] **US-29** `GET /api/audit-logs` (filter by user/action/table/date, paginated, append-only, 403 non-Admin)
+- [x] **US-30** `GET/PUT /api/settings` (`VATRate` 0–100, `NearExpiryDays` 1–365, `MaxCashierDiscount` 0–100, `ReceiptHeader`, cache invalidation, audit log)
 
 ## Module 2 — Master Data & Search (Owner: Oliad Dandena Lamesa | Branch: `feat/m2-master-data-search`)
 - [ ] **US-03** Categories CRUD (`/api/categories`, unique name `BR-01`, delete blocked when in use)
