@@ -76,4 +76,47 @@ Unauthenticated or invalid-token requests return `401 Unauthorized`.
 
 ## 3. Automated Tests
 - `backend/PharmaCare.Tests/SalesServiceTests.cs` (7 tests)
-- `backend/PharmaCare.Tests/Module4SalesAndReturnsTests.cs` (8 tests)
+- `backend/PharmaCare.Tests/Module4SalesAndReturnsTests.cs` (12+ tests)
+
+---
+
+## 4. Sample Swagger Payloads
+
+### Create Sale (`POST /api/sales`)
+```json
+{
+  "items": [
+    { "medicineId": 1, "quantity": 10 },
+    { "medicineId": 2, "quantity": 2, "prescriptionReferenceNumber": "RX-2026-001" }
+  ],
+  "discountPercent": 10,
+  "discountReason": "Senior citizen discount",
+  "approverUsername": "pharmacist",
+  "approverPassword": "PharmaCare@123",
+  "paymentMethod": "Mobile money",
+  "amountReceived": 1552.50,
+  "paymentReference": "MM-TXN-90812"
+}
+```
+
+### Cancel Sale (`POST /api/sales/{saleId}/cancel`)
+```json
+{
+  "cancellationReason": "Customer changed mind at counter"
+}
+```
+
+### Process Return (`POST /api/returns`)
+```json
+{
+  "saleId": 1,
+  "returnReason": "Wrong dosage purchased",
+  "items": [
+    {
+      "saleDetailId": 1,
+      "quantityReturned": 2,
+      "isUnopenedConfirmed": true
+    }
+  ]
+}
+```
