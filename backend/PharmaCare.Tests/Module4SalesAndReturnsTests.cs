@@ -260,6 +260,132 @@ public sealed class Module4SalesAndReturnsTests
             }, default));
     }
 
+    [Fact]
+    public async Task CreateSale_InactiveMedicine_AndInactiveApprover_AreRejected()
+    {
+        await using var db = await Module4TestDb.CreateAsync("Cashier");
+
+        // Deactivate medicine 1
+        var med = await db.Db.Medicines.SingleAsync(m => m.MedicineId == 1);
+        med.IsActive = false;
+        await db.Db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            db.SalesService().CreateAsync(new CreateSaleRequest
+            {
+                Items = [new SaleItemRequest { MedicineId = 1, Quantity = 1 }],
+                PaymentMethod = "Cash",
+                AmountReceived = 1150m
+            }, default));
+
+        // Re-activate medicine 1, deactivate pharmacist1
+        med.IsActive = true;
+        var pharm = await db.Db.Users.SingleAsync(u => u.Username == "pharmacist1");
+        pharm.IsActive = false;
+        await db.Db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() =>
+            db.SalesService().CreateAsync(new CreateSaleRequest
+            {
+                Items = [new SaleItemRequest { MedicineId = 1, Quantity = 1 }],
+                DiscountPercent = 10m,
+                DiscountReason = "Promo",
+                ApproverUsername = "pharmacist1",
+                ApproverPassword = "Password@123",
+                PaymentMethod = "Cash",
+                AmountReceived = 1100m
+            }, default));
+    }
+
+    [Fact]
+    public async Task CancelSale_WithExistingReturns_ThrowsInvalidOperation()
+    {
+        await using var db = await Module4TestDb.CreateAsync("Pharmacist", userId: 2);
+        var sale = await db.SalesService().CreateAsync(new CreateSaleRequest
+        {
+            Items = [new SaleItemRequest { MedicineId = 1, Quantity = 2 }],
+            PaymentMethod = "Cash",
+            AmountReceived = 2300m
+        }, default);
+
+        var detailId = (await db.Db.SaleDetails.SingleAsync(d => d.SaleId == sale.SaleId)).SaleDetailId;
+        await db.ReturnService().CreateAsync(new CreateReturnRequest
+        {
+            SaleId = sale.SaleId,
+            ReturnReason = "Partial return",
+            Items = [new ReturnItemRequest { SaleDetailId = detailId, QuantityReturned = 1, IsUnopenedConfirmed = true }]
+        }, default);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            db.SalesService().CancelAsync(sale.SaleId, new CancelSaleRequest { CancellationReason = "Cancel after return" }, default));
+    }
+
+    [Fact]
+    public async Task Returns_AfterSevenDays_AndWithoutUnopenedConfirmation_AreRejected()
+    {
+        await using var db = await Module4TestDb.CreateAsync("Pharmacist", userId: 2);
+        var sale = await db.SalesService().CreateAsync(new CreateSaleRequest
+        {
+            Items = [new SaleItemRequest { MedicineId = 1, Quantity = 2 }],
+            PaymentMethod = "Cash",
+            AmountReceived = 2300m
+        }, default);
+
+        var detailId = (await db.Db.SaleDetails.SingleAsync(d => d.SaleId == sale.SaleId)).SaleDetailId;
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            db.ReturnService().CreateAsync(new CreateReturnRequest
+            {
+                SaleId = sale.SaleId,
+                ReturnReason = "Opened box",
+                Items = [new ReturnItemRequest { SaleDetailId = detailId, QuantityReturned = 1, IsUnopenedConfirmed = false }]
+            }, default));
+
+        var persisted = await db.Db.Sales.SingleAsync(s => s.SaleId == sale.SaleId);
+        persisted.SaleDate = DateTime.UtcNow.AddDays(-8);
+        await db.Db.SaveChangesAsync();
+
+        var returnable = await db.ReturnService().GetReturnableByReceiptAsync(sale.ReceiptNumber, default);
+        Assert.False(returnable.IsEligible);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            db.ReturnService().CreateAsync(new CreateReturnRequest
+            {
+                SaleId = sale.SaleId,
+                ReturnReason = "Expired window",
+                Items = [new ReturnItemRequest { SaleDetailId = detailId, QuantityReturned = 1, IsUnopenedConfirmed = true }]
+            }, default));
+    }
+
+    [Fact]
+    public async Task SalesHistory_PharmacistFiltersByStatusAndReceiptNumber()
+    {
+        await using var db = await Module4TestDb.CreateAsync("Pharmacist", userId: 2);
+        var s1 = await db.SalesService().CreateAsync(new CreateSaleRequest
+        {
+            Items = [new SaleItemRequest { MedicineId = 1, Quantity = 1 }],
+            PaymentMethod = "Cash",
+            AmountReceived = 1150m
+        }, default);
+        var s2 = await db.SalesService().CreateAsync(new CreateSaleRequest
+        {
+            Items = [new SaleItemRequest { MedicineId = 1, Quantity = 1 }],
+            PaymentMethod = "Bank transfer",
+            AmountReceived = 1150m,
+            PaymentReference = "BNK-123"
+        }, default);
+
+        await db.SalesService().CancelAsync(s2.SaleId, new CancelSaleRequest { CancellationReason = "Test" }, default);
+
+        var completed = await db.SalesService().GetAllAsync(null, null, null, "Completed", null, default);
+        Assert.Single(completed);
+        Assert.Equal(s1.SaleId, completed[0].SaleId);
+
+        var byReceipt = await db.SalesService().GetAllAsync(null, null, null, null, s2.ReceiptNumber, default);
+        Assert.Single(byReceipt);
+        Assert.Equal("Cancelled", byReceipt[0].Status);
+    }
+
     private sealed class Module4TestDb : IAsyncDisposable
     {
         private readonly SqliteConnection _connection;
