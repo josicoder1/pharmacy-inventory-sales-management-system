@@ -21,13 +21,21 @@ public interface IMedicineService
         CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// Module 4 service contract for POS sales, FEFO allocation, receipts, history, and same-day cancellations.
+/// </summary>
 public interface ISalesService
 {
+    /// <summary>Records an atomic multi-item sale with FEFO batch deduction and payment validation.</summary>
     Task<SaleResponse> CreateAsync(CreateSaleRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Generates or reprints a sale receipt without modifying inventory.</summary>
     Task<SaleReceiptResponse> GetReceiptAsync(
         int saleId,
         bool reprint,
         CancellationToken cancellationToken);
+
+    /// <summary>Returns filtered sales history (strictly scoped to own sales for Cashiers).</summary>
     Task<IReadOnlyList<SaleSummaryResponse>> GetAllAsync(
         DateTime? fromDate,
         DateTime? toDate,
@@ -35,7 +43,11 @@ public interface ISalesService
         string? status,
         string? receiptNumber,
         CancellationToken cancellationToken);
+
+    /// <summary>Returns full sale details including allocations, payment, cancellation, and returns.</summary>
     Task<SaleDetailFullResponse> GetByIdAsync(int saleId, CancellationToken cancellationToken);
+
+    /// <summary>Cancels a same-day completed sale and restores allocated batch quantities.</summary>
     Task<CancelSaleResponse> CancelAsync(
         int saleId,
         CancelSaleRequest request,
