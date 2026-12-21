@@ -29,8 +29,8 @@ public class ReportsController : ExportControllerBase
 
     [HttpGet("stock-value")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> StockValue([FromQuery] string? export, CancellationToken ct)
-        => Respond(await _service.GetStockValueAsync(ct), export, ExportMappers.StockValue, "stock-value");
+    public async Task<IActionResult> StockValue([FromQuery] int? categoryId, [FromQuery] string? export, CancellationToken ct)
+        => Respond(await _service.GetStockValueAsync(categoryId, ct), export, ExportMappers.StockValue, "stock-value");
 
     [HttpGet("purchases")]
     [Authorize(Roles = "Administrator")]

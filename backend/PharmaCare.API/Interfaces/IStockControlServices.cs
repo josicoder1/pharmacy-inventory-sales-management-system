@@ -27,7 +27,7 @@ public interface IReportService
 {
     Task<DailySalesReportResponse> GetDailySalesAsync(DateOnly? date, CancellationToken ct = default);
     Task<MonthlySalesReportResponse> GetMonthlySalesAsync(int year, int month, CancellationToken ct = default);
-    Task<StockValueReportResponse> GetStockValueAsync(CancellationToken ct = default);
+    Task<StockValueReportResponse> GetStockValueAsync(int? categoryId, CancellationToken ct = default);
     Task<PurchaseReportResponse> GetPurchasesAsync(DateOnly fromDate, DateOnly toDate, CancellationToken ct = default);
     Task<DashboardSummaryResponse> GetDashboardSummaryAsync(CancellationToken ct = default);
     Task<ShiftSummaryResponse> GetMyShiftSummaryAsync(DateOnly? date, CancellationToken ct = default);
