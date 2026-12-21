@@ -53,17 +53,17 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified in Swagge
 - [x] **US-26** 7-day customer returns (`POST /api/returns`, `IsUnopenedConfirmed = 1`, unexpired restock vs expired write-off `BR-17`, `AuditLogs`, 403 Cashier)
 
 ## Module 5 — Stock Control, Alerts, Movements & Reports (Owner: Sinishaw Bezabih | Branch: `feat/m5-stock-alerts-reports`)
-- [ ] **US-08** Stock adjustment / write-off (`POST /api/stock-adjustments`, mandatory reason, `RemainingQuantity >= 0`, `StockMovements`, `AuditLogs`)
-- [ ] **US-28** Stocktake (`POST /api/stocktakes`, save counts, variance, `POST /post` immutable + adjustments)
-- [ ] **US-18** Medicine movement history (`GET /api/medicines/{id}/movements`, date filter, SRS movement labels)
-- [ ] **US-09** Low-stock alerts (`GET /api/alerts/low-stock`, `<= ReorderLevel`, printable reorder list)
-- [ ] **US-10** Expiry alerts (`GET /api/alerts/expiry`, `Expired` & `Near expiry` within `NearExpiryDays`, PDF/Excel export)
-- [ ] **US-15** Daily sales report (Admin & Pharmacist, net of cancellations/returns `BR-12`, payment totals, PDF/Excel export)
-- [ ] **US-16** Monthly sales report by medicine (Admin only, sorted DESC by revenue, PDF/Excel export)
-- [ ] **US-17** Stock & stock-value report (Admin only, `RemainingQuantity * CostPrice`, category filter, PDF/Excel export)
-- [ ] **US-19** Admin dashboard summary (`GET /api/dashboard/summary`, KPIs + 7-day trend + pending PO count + recent sales)
-- [ ] **US-31** Cashier shift summary (`GET /api/reports/my-shift-summary`, own sales & returns against own sales, printable)
-- [ ] **US-32** Purchase report by supplier & period (Admin only, ordered vs received qty & cost, PDF/Excel export)
+- [x] **US-08** Stock adjustment / write-off (`POST /api/stock-adjustments`, mandatory reason, `RemainingQuantity >= 0`, `StockMovements`, `AuditLogs`)
+- [x] **US-28** Stocktake (`POST /api/stocktakes`, save counts, variance, `POST /post` immutable + adjustments)
+- [x] **US-18** Medicine movement history (`GET /api/medicines/{id}/movements`, date filter, SRS movement labels)
+- [x] **US-09** Low-stock alerts (`GET /api/alerts/low-stock`, `<= ReorderLevel`, printable reorder list)
+- [x] **US-10** Expiry alerts (`GET /api/alerts/expiry`, `Expired` & `Near expiry` within `NearExpiryDays`, PDF/Excel export)
+- [x] **US-15** Daily sales report (Admin & Pharmacist, net of cancellations/returns `BR-12`, payment totals, PDF/Excel export)
+- [x] **US-16** Monthly sales report by medicine (Admin only, sorted DESC by revenue, PDF/Excel export)
+- [x] **US-17** Stock & stock-value report (Admin only, `RemainingQuantity * CostPrice`, category filter, PDF/Excel export)
+- [x] **US-19** Admin dashboard summary (`GET /api/dashboard/summary`, KPIs + 7-day trend + pending PO count + recent sales)
+- [x] **US-31** Cashier shift summary (`GET /api/reports/my-shift-summary`, own sales & returns against own sales, printable)
+- [x] **US-32** Purchase report by supplier & period (Admin only, ordered vs received qty & cost, PDF/Excel export)
 
 ---
 

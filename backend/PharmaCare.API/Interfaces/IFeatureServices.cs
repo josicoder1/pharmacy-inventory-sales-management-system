@@ -42,3 +42,13 @@ public interface ISalesService
         CancelSaleRequest request,
         CancellationToken cancellationToken);
 }
+
+public interface IStockAdjustmentService
+{
+    Task<StockAdjustmentResponse> CreateAsync(
+        CreateStockAdjustmentRequest request,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<StockAdjustmentResponse>> GetHistoryAsync(
+        CancellationToken cancellationToken);
+}
