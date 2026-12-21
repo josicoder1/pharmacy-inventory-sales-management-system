@@ -386,6 +386,57 @@ public sealed class Module4SalesAndReturnsTests
         Assert.Equal("Cancelled", byReceipt[0].Status);
     }
 
+    [Fact]
+    public async Task GetByIdAsync_ReturnsFullSaleDetails_IncludingAllocationsPaymentAndReturns()
+    {
+        await using var db = await Module4TestDb.CreateAsync("Cashier", userId: 3);
+        var sale = await db.SalesService().CreateAsync(new CreateSaleRequest
+        {
+            Items = [new SaleItemRequest { MedicineId = 1, Quantity = 5 }],
+            DiscountPercent = 10m,
+            DiscountReason = "Loyalty discount",
+            ApproverUsername = "pharmacist1",
+            ApproverPassword = "Password@123",
+            PaymentMethod = "Cash",
+            AmountReceived = 5500m
+        }, default);
+
+        var detailId = (await db.Db.SaleDetails.SingleAsync(d => d.SaleId == sale.SaleId)).SaleDetailId;
+        await db.ReturnService(role: "Pharmacist", userId: 2).CreateAsync(new CreateReturnRequest
+        {
+            SaleId = sale.SaleId,
+            ReturnReason = "Partial return",
+            Items = [new ReturnItemRequest { SaleDetailId = detailId, QuantityReturned = 2, IsUnopenedConfirmed = true }]
+        }, default);
+
+        var full = await db.SalesService().GetByIdAsync(sale.SaleId, default);
+
+        Assert.Equal(sale.SaleId, full.SaleId);
+        Assert.Equal("Pharm One", full.DiscountApprovedByName);
+        Assert.Equal("Loyalty discount", full.DiscountReason);
+        Assert.NotNull(full.Payment);
+        Assert.Equal("Cash", full.Payment!.PaymentMethod);
+        Assert.Single(full.Details);
+        Assert.Equal(2, full.Details[0].BatchAllocations.Count);
+        Assert.Single(full.Returns);
+        Assert.Equal(2000m, full.Returns[0].TotalRefund);
+    }
+
+    [Fact]
+    public async Task CreateSale_BankTransferWithoutReference_ThrowsArgumentException()
+    {
+        await using var db = await Module4TestDb.CreateAsync("Cashier");
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            db.SalesService().CreateAsync(new CreateSaleRequest
+            {
+                Items = [new SaleItemRequest { MedicineId = 1, Quantity = 1 }],
+                PaymentMethod = "Bank transfer",
+                AmountReceived = 1150m,
+                PaymentReference = "   "
+            }, default));
+    }
+
     private sealed class Module4TestDb : IAsyncDisposable
     {
         private readonly SqliteConnection _connection;
