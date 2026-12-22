@@ -119,7 +119,7 @@ public sealed class MedicineService : IMedicineService
         if (!exists)
             throw new KeyNotFoundException("Medicine was not found.");
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = DateOnly.FromDateTime(AppClock.Now);
         var batches = await _db.MedicineBatches.AsNoTracking()
             .Where(x => x.MedicineId == medicineId && x.ExpiryDate > today && x.RemainingQuantity > 0)
             .OrderBy(x => x.ExpiryDate)
@@ -145,10 +145,13 @@ public sealed class MedicineService : IMedicineService
         int? exceptMedicineId,
         CancellationToken cancellationToken)
     {
+        var medicineName = request.MedicineName.Trim().ToLower();
+        var strength = request.Strength.Trim().ToLower();
+        var dosageForm = request.DosageForm.Trim().ToLower();
         var duplicate = await _db.Medicines.AnyAsync(x =>
-            x.MedicineName == request.MedicineName.Trim() &&
-            x.Strength == request.Strength.Trim() &&
-            x.DosageForm == request.DosageForm.Trim() &&
+            x.MedicineName.ToLower() == medicineName &&
+            x.Strength.ToLower() == strength &&
+            x.DosageForm.ToLower() == dosageForm &&
             (!exceptMedicineId.HasValue || x.MedicineId != exceptMedicineId.Value),
             cancellationToken);
         if (duplicate)

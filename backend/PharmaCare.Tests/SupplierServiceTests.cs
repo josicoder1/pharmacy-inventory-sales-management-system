@@ -94,6 +94,8 @@ public sealed class SupplierServiceTests
         {
             var connection = new SqliteConnection("DataSource=:memory:");
             await connection.OpenAsync();
+            connection.CreateFunction<string?, int>("LEN", value => value?.Length ?? 0);
+            connection.CreateFunction("SYSDATETIME", () => DateTime.UtcNow.ToString("O"));
 
             var options = new DbContextOptionsBuilder<PharmacyDbContext>()
                 .UseSqlite(connection)
@@ -112,7 +114,8 @@ public sealed class SupplierServiceTests
                 Username = "admin",
                 FullName = "Admin User",
                 PasswordHash = PasswordHasher.Hash("Password@123"),
-                IsActive = true
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
             };
             db.Users.Add(user);
             await db.SaveChangesAsync();

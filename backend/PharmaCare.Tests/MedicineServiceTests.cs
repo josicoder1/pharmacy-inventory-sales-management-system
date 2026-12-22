@@ -70,20 +70,52 @@ public sealed class MedicineServiceTests
         var auditLog = await db.Db.AuditLogs.SingleAsync(a => a.ActionType == "PRICE_CHANGE" && a.RecordId == created.MedicineId.ToString());
         Assert.NotNull(auditLog);
 
-        // 5. Delete refused when medicine has batches or history (US-04 criterion 4)
-        db.Db.MedicineBatches.Add(new MedicineBatch
+        // 5. Soft deactivate/reactivate medicine and verify audit logs (BR-14)
+        var supplier = new Supplier
+        {
+            SupplierName = "Test Pharma Supplier",
+            PhoneNumber = "+251911000000",
+            IsActive = true
+        };
+        db.Db.Suppliers.Add(supplier);
+        await db.Db.SaveChangesAsync();
+
+        var receipt = new StockReceipt
+        {
+            SupplierId = supplier.SupplierId,
+            ReceivedBy = db.AdminUserId,
+            ReceiptNumber = "SR-TEST-0001",
+            ReceiptDate = DateTime.UtcNow
+        };
+        var receiptDetail = new StockReceiptDetail
         {
             MedicineId = created.MedicineId,
+            QuantityReceived = 100
+        };
+        receipt.Details.Add(receiptDetail);
+        db.Db.StockReceipts.Add(receipt);
+        await db.Db.SaveChangesAsync();
+
+        db.Db.MedicineBatches.Add(new MedicineBatch
+        {
+            StockReceiptDetailId = receiptDetail.StockReceiptDetailId,
+            MedicineId = created.MedicineId,
             BatchNumber = "BATCH-001",
-            ExpiryDate = DateOnly.FromDateTime(DateTime.Today.AddDays(180)),
+            ExpiryDate = DateOnly.FromDateTime(AppClock.Now.AddDays(180)),
             RemainingQuantity = 100,
             CostPrice = 3.00m
         });
         await db.Db.SaveChangesAsync();
 
-        var deleteEx = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.DeleteAsync(created.MedicineId, default));
-        Assert.Contains("cannot be deleted", deleteEx.Message);
+        await service.SetActiveAsync(created.MedicineId, false, default);
+        var deactivated = await service.GetByIdAsync(created.MedicineId, default);
+        Assert.False(deactivated.IsActive);
+        Assert.True(await db.Db.AuditLogs.AnyAsync(a => a.ActionType == "DEACTIVATE" && a.RecordId == created.MedicineId.ToString()));
+
+        await service.SetActiveAsync(created.MedicineId, true, default);
+        var reactivated = await service.GetByIdAsync(created.MedicineId, default);
+        Assert.True(reactivated.IsActive);
+        Assert.True(await db.Db.AuditLogs.AnyAsync(a => a.ActionType == "ACTIVATE" && a.RecordId == created.MedicineId.ToString()));
 
         // 6. Search medicines (US-07)
         var searchResults = await service.GetAsync("Para", default);
@@ -118,6 +150,8 @@ public sealed class MedicineServiceTests
         {
             var connection = new SqliteConnection("DataSource=:memory:");
             await connection.OpenAsync();
+            connection.CreateFunction<string?, int>("LEN", value => value?.Length ?? 0);
+            connection.CreateFunction("SYSDATETIME", () => DateTime.UtcNow.ToString("O"));
 
             var options = new DbContextOptionsBuilder<PharmacyDbContext>()
                 .UseSqlite(connection)
@@ -136,7 +170,8 @@ public sealed class MedicineServiceTests
                 Username = "admin",
                 FullName = "Admin User",
                 PasswordHash = PasswordHasher.Hash("Password@123"),
-                IsActive = true
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
             };
             db.Users.Add(user);
             await db.SaveChangesAsync();

@@ -234,7 +234,7 @@ public sealed class Module1AuthSettingsAuditTests
 
         static TestDatabase()
         {
-            SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlite3());
+            SQLitePCL.Batteries_V2.Init();
         }
 
         private TestDatabase(

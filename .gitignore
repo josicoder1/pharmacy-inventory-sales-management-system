@@ -20,6 +20,9 @@ appsettings.Local.json
 *.mdf
 *.ldf
 *.ndf
+*.db
+*.db-shm
+*.db-wal
 
 # Frontend (for upcoming React app)
 node_modules/

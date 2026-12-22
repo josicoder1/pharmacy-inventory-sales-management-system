@@ -42,6 +42,10 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
 builder.Services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
 
+// Module 2: Master Data & Search
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ISupplierService, SupplierService>();
+
 // Module 3: Purchasing & Stock Receiving
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
