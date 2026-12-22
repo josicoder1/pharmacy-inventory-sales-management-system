@@ -21,7 +21,16 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<PharmacyDb
             ?? "Server=localhost;Database=PharmaCareDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
         var optionsBuilder = new DbContextOptionsBuilder<PharmacyDbContext>();
-        optionsBuilder.UseSqlServer(connectionString);
+        if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
+            connectionString.Contains("DataSource=", StringComparison.OrdinalIgnoreCase) ||
+            connectionString.EndsWith(".db", StringComparison.OrdinalIgnoreCase))
+        {
+            optionsBuilder.UseSqlite(connectionString);
+        }
+        else
+        {
+            optionsBuilder.UseSqlServer(connectionString);
+        }
 
         return new PharmacyDbContext(optionsBuilder.Options);
     }
