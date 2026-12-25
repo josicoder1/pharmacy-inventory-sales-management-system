@@ -16,6 +16,7 @@ import {
 } from '../../components/ui';
 import { MedicineAvailabilityDrawer } from './MedicineAvailabilityDrawer';
 import { useDebouncedValue } from './useDebouncedValue';
+import { medicineIdentityKey, normalizeText, validateMedicineForm } from './masterDataUtils';
 import {
   createMedicine,
   getCategories,
@@ -115,30 +116,17 @@ export function MedicinesCatalogPage() {
     setModalOpen(true);
   }
 
-  function validate(f: SaveMedicineRequest): string | null {
-    if (!f.categoryId) return 'Category is required.';
-    if (!f.medicineName.trim()) return 'Medicine name is required.';
-    if (!f.genericName.trim()) return 'Generic name is required.';
-    if (!f.strength.trim()) return 'Strength is required.';
-    if (!f.dosageForm.trim()) return 'Dosage form is required.';
-    if (!f.unit.trim()) return 'Unit is required.';
-    if (Number.isNaN(Number(f.sellingPrice)) || Number(f.sellingPrice) < 0) return 'Selling price must be 0 or greater.';
-    if (Number.isNaN(Number(f.reorderLevel)) || Number(f.reorderLevel) < 0 || !Number.isInteger(Number(f.reorderLevel))) return 'Reorder level must be a whole number (0 or greater).';
-    return null;
-  }
-
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
-    const errMsg = validate(form);
+    const errMsg = validateMedicineForm(form);
     if (errMsg) { setFormError(errMsg); return; }
 
-    // BR-01 client-side friendly precheck (server still authoritative)
+    // BR-01 client-side friendly precheck (server is still authoritative).
+    const nextKey = medicineIdentityKey(form.medicineName, form.strength, form.dosageForm);
     const duplicate = medicines.find((m) =>
       m.medicineId !== (editing?.medicineId ?? -1) &&
-      m.medicineName.trim().toLowerCase() === form.medicineName.trim().toLowerCase() &&
-      m.strength.trim().toLowerCase() === form.strength.trim().toLowerCase() &&
-      m.dosageForm.trim().toLowerCase() === form.dosageForm.trim().toLowerCase()
+      medicineIdentityKey(m.medicineName, m.strength, m.dosageForm) === nextKey
     );
     if (duplicate) {
       setFormError('A medicine with the same Name + Strength + Dosage Form already exists (BR-01).');
@@ -155,11 +143,11 @@ export function MedicinesCatalogPage() {
     const payload: SaveMedicineRequest = {
       ...form,
       categoryId: Number(form.categoryId),
-      medicineName: form.medicineName.trim(),
-      genericName: form.genericName.trim(),
-      strength: form.strength.trim(),
-      dosageForm: form.dosageForm.trim(),
-      unit: form.unit.trim(),
+      medicineName: normalizeText(form.medicineName),
+      genericName: normalizeText(form.genericName),
+      strength: normalizeText(form.strength),
+      dosageForm: normalizeText(form.dosageForm),
+      unit: normalizeText(form.unit),
       sellingPrice: Number(form.sellingPrice),
       reorderLevel: Number(form.reorderLevel),
     };
