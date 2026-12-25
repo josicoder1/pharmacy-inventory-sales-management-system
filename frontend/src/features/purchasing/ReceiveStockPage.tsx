@@ -998,11 +998,11 @@ export function ReceiveStockPage() {
       ) : (
         <div className="form-stack">
           <div className="po-kpi-grid" style={{ marginBottom: 0 }}>
-            <StatCard label="Stock Receipts" value={historyRows.length} sub="Filtered deliveries" />
+            <StatCard label="Stock Receipts" value={historyRows.length} subtitle="Filtered deliveries" />
             <StatCard
               label="Total Units Received"
               value={<span className="mono">{historyRows.reduce((s, r) => s + r.totalQuantityReceived, 0)}</span>}
-              sub="Across shown receipts"
+              subtitle="Across shown receipts"
             />
             <StatCard
               label="Total Receipt Value"
@@ -1011,7 +1011,7 @@ export function ReceiveStockPage() {
                   {formatEtb(historyRows.reduce((s, r) => s + r.totalCost, 0))}
                 </span>
               }
-              sub="At batch cost price"
+              subtitle="At batch cost price"
             />
           </div>
 

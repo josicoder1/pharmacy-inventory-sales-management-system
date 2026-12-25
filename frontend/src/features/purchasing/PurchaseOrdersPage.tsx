@@ -354,21 +354,21 @@ export function PurchaseOrdersPage() {
       )}
 
       <div className="po-kpi-grid" style={{ marginBottom: 0 }}>
-        <StatCard label="Matching Orders" value={orders.length} sub="Filtered result set" />
+        <StatCard label="Matching Orders" value={orders.length} subtitle="Filtered result set" />
         <StatCard
           label="Pending Approval (Draft)"
           value={stats.draftCount}
-          sub={isAdmin ? 'Awaiting Administrator approval' : 'Editable before approval'}
+          subtitle={isAdmin ? 'Awaiting Administrator approval' : 'Editable before approval'}
         />
         <StatCard
           label="Ready to Receive"
           value={stats.receivableCount}
-          sub="Approved or partially received"
+          subtitle="Approved or partially received"
         />
         <StatCard
           label="Active Order Value"
           value={<span className="mono" style={{ fontSize: 20 }}>{formatEtb(stats.totalValue)}</span>}
-          sub="Excludes cancelled orders"
+          subtitle="Excludes cancelled orders"
         />
       </div>
 
