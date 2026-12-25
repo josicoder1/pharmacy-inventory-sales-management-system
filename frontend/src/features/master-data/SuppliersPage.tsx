@@ -20,6 +20,7 @@ import {
   updateSupplier,
   updateSupplierStatus,
 } from './masterDataApi';
+import { normalizeText, validateSupplierForm } from './masterDataUtils';
 import type { SaveSupplierRequest, SupplierResponse } from './types';
 
 const emptyForm: SaveSupplierRequest = {
@@ -97,22 +98,17 @@ export function SuppliersPage() {
     e.preventDefault();
     setFormError(null);
 
-    const name = form.supplierName.trim();
-    const phone = form.phoneNumber.trim();
-    if (!name) {
-      setFormError('Supplier name is required.');
-      return;
-    }
-    if (!phone) {
-      setFormError('Phone number is required.');
+    const validationError = validateSupplierForm(form);
+    if (validationError) {
+      setFormError(validationError);
       return;
     }
 
     const payload: SaveSupplierRequest = {
-      supplierName: name,
-      phoneNumber: phone,
-      email: form.email?.trim() || null,
-      address: form.address?.trim() || null,
+      supplierName: normalizeText(form.supplierName),
+      phoneNumber: normalizeText(form.phoneNumber),
+      email: normalizeText(form.email ?? '') || null,
+      address: normalizeText(form.address ?? '') || null,
       isActive: form.isActive,
     };
 
