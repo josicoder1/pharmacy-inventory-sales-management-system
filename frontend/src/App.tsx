@@ -5,6 +5,11 @@ import { AuditLogPage } from './features/admin/AuditLogPage';
 import { UsersAndSettingsPage } from './features/admin/UsersAndSettingsPage';
 import { ChangePasswordPage, ForbiddenPage } from './features/auth/ChangePasswordPage';
 import { LoginPage } from './features/auth/LoginPage';
+import {
+  PurchaseOrderFormPage,
+  PurchaseOrdersPage,
+  ReceiveStockPage,
+} from './features/purchasing';
 import { ModulePlaceholder } from './features/ModulePlaceholder';
 import { homeRouteForRole } from './types/auth';
 
@@ -122,12 +127,7 @@ export function App() {
         path="/purchase-orders"
         element={
           <ProtectedRoute title="Purchase Orders" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Purchase Orders & Approval"
-              owner="Pawlos Diriba"
-              branch="feat/fe-m3-purchasing-receiving"
-              stories="US-21, US-22"
-            />
+            <PurchaseOrdersPage />
           </ProtectedRoute>
         }
       />
@@ -135,12 +135,15 @@ export function App() {
         path="/purchase-orders/new"
         element={
           <ProtectedRoute title="New Draft Purchase Order" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Create Draft Purchase Order"
-              owner="Pawlos Diriba"
-              branch="feat/fe-m3-purchasing-receiving"
-              stories="US-21"
-            />
+            <PurchaseOrderFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/purchase-orders/:id/edit"
+        element={
+          <ProtectedRoute title="Edit Draft Purchase Order" allowedRoles={['Administrator', 'Pharmacist']}>
+            <PurchaseOrderFormPage />
           </ProtectedRoute>
         }
       />
@@ -148,12 +151,7 @@ export function App() {
         path="/receive-stock"
         element={
           <ProtectedRoute title="Receive Stock Delivery" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Receive Stock Delivery"
-              owner="Pawlos Diriba"
-              branch="feat/fe-m3-purchasing-receiving"
-              stories="US-06, US-23"
-            />
+            <ReceiveStockPage />
           </ProtectedRoute>
         }
       />
