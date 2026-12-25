@@ -40,11 +40,11 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified end-to-en
 
 ## Module 2 — Master Data & Medicine Search (Owner: Oliad Dandena Lamesa | Branch: `feat/fe-m2-master-data-search`)
 **Figma Frames (5):** `4:466`, `52:2400`, `4:691`, `5:2420`, `6:1855`
-- [ ] **US-03** Categories management (`4:466`) wired to `GET/POST/PUT/DELETE /api/categories` (unique name error, `409` delete blocked message when in use)
-- [ ] **US-05** Suppliers directory (`4:466`, `52:2400`) wired to `GET/POST/PUT/DELETE /api/suppliers` and `PATCH /api/suppliers/{id}/status` (required phone, soft deactivate `BR-14`)
-- [ ] **US-04** Medicines Catalog Admin (`4:691`) wired to `GET/POST/PUT /api/medicines` and `PATCH /api/medicines/{id}/status` (unique Name+Strength+Form `BR-01`, Rx flag, price change confirmation note for `PRICE_CHANGE` audit, soft deactivate)
-- [ ] **US-07** Pharmacist Medicines & Batches view (`5:2420`) calling `GET /api/medicines?search=...` and `GET /api/medicines/{id}/availability` showing full batch breakdown (Batch #, Expiry, Remaining Qty)
-- [ ] **US-07** Cashier Medicine Search (`6:1855`) calling `GET /api/medicines?search=...` and `GET /api/medicines/{id}/availability` showing **Total Available Qty only** (NO batch numbers, expiry dates, or cost prices)
+- [x] **US-03** Categories management (`4:466`) wired to `GET/POST/PUT/DELETE /api/categories` (unique name error, `409` delete blocked message when in use)
+- [x] **US-05** Suppliers directory (`4:466`, `52:2400`) wired to `GET/POST/PUT/DELETE /api/suppliers` and `PATCH /api/suppliers/{id}/status` (required phone, soft deactivate `BR-14`)
+- [x] **US-04** Medicines Catalog Admin (`4:691`) wired to `GET/POST/PUT /api/medicines` and `PATCH /api/medicines/{id}/status` (unique Name+Strength+Form `BR-01`, Rx flag, price change confirmation note for `PRICE_CHANGE` audit, soft deactivate)
+- [x] **US-07** Pharmacist Medicines & Batches view (`5:2420`) calling `GET /api/medicines?search=...` and `GET /api/medicines/{id}/availability` showing full batch breakdown (Batch #, Expiry, Remaining Qty)
+- [x] **US-07** Cashier Medicine Search (`6:1855`) calling `GET /api/medicines?search=...` and `GET /api/medicines/{id}/availability` showing **Total Available Qty only** (NO batch numbers, expiry dates, or cost prices)
 
 ---
 
