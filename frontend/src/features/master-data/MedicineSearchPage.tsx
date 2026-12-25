@@ -122,9 +122,11 @@ export function MedicineSearchPage() {
         <div className={styles.searchWrapWide}>
           <InputField
             label="Search medicines"
+            type="search"
             placeholder="e.g. Amoxicillin 500 mg"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            aria-label="Search medicines by name, generic name, strength, or dosage form"
           />
         </div>
 
