@@ -10,31 +10,31 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified end-to-en
 ---
 
 ## Phase 0 — Shared Frontend Foundation & Design System (Owner: Yoseph Tadesse | Branch: `feat/fe-m1-shell-auth-settings-audit`)
-- [ ] Vite + React + TypeScript project scaffolded in `frontend/` (with `.env.example` setting `VITE_API_BASE_URL=http://localhost:5000`)
-- [ ] Exact Figma design tokens configured from `01 · Design System` (`2:246`):
-  - [ ] Colors (`--color-navy #16213e`, `--color-primary #2563eb`, `--color-background #f5f8fd`, `--color-surface #ffffff`, `--color-border #c9d3e6`, semantic success/warning/error/gold/neutral containers)
-  - [ ] Typography (`Inter` + `Spline Sans Mono` for ETB amounts, batch numbers, receipt numbers, and counts)
-  - [ ] Spacing (`4 / 8 / 16 / 24 / 32px`), Radii (`4 / 8 / 12 / 9999px`), Card shadow (`0 1px 3px #14213d0f`)
-- [ ] Reusable UI primitives from `01 · Design System`:
-  - [ ] `Button` (`Primary`, `Secondary`, `Danger`, `Ghost` × `Md`/`Sm`)
-  - [ ] `Badge` (`Success`, `Warning`, `Danger`, `Info`, `Gold`, `Neutral`)
-  - [ ] `InputField` (`Default`, `Focused`, `Error`, `Disabled`)
-  - [ ] `NavItem` (`Active`, `Default`) + `18×18` / `28×28` icon set (Lucide or SVG matching `2:89`)
-  - [ ] `StatCard` (`2:229`), `AlertBanner` (`Info`, `Warning`, `Danger`, `Success`), `Modal`, `DataTable`, `EmptyState`
-- [ ] Shared API client (`src/api/client.ts`) attaching `Authorization: Bearer <accessToken>` and intercepting `401` to clear session and redirect to `/login?reason=expired`
-- [ ] `AuthContext` + `ProtectedRoute` + role-based sidebar AppShell (`ADMINISTRATOR MENU`, `PHARMACIST MENU`, `CASHIER MENU`, responsive mobile/tablet drawer, footer with `Password` & `Logout`)
-- [ ] Route map registered so Modules 2–5 plug in cleanly without editing shared files
+- [x] Vite + React + TypeScript project scaffolded in `frontend/` (with `.env.example` setting `VITE_API_BASE_URL=http://localhost:5000`)
+- [x] Exact Figma design tokens configured from `01 · Design System` (`2:246`):
+  - [x] Colors (`--color-navy #16213e`, `--color-primary #2563eb`, `--color-background #f5f8fd`, `--color-surface #ffffff`, `--color-border #c9d3e6`, semantic success/warning/error/gold/neutral containers)
+  - [x] Typography (`Inter` + `Spline Sans Mono` for ETB amounts, batch numbers, receipt numbers, and counts)
+  - [x] Spacing (`4 / 8 / 16 / 24 / 32px`), Radii (`4 / 8 / 12 / 9999px`), Card shadow (`0 1px 3px #14213d0f`)
+- [x] Reusable UI primitives from `01 · Design System`:
+  - [x] `Button` (`Primary`, `Secondary`, `Danger`, `Ghost`, `Tint` × `Md`/`Sm`)
+  - [x] `Badge` (`Success`, `Warning`, `Danger`, `Info`, `Gold`, `Neutral`)
+  - [x] `InputField` (`Default`, `Focused`, `Error`, `Disabled`, plus `SelectField` & `TextAreaField`)
+  - [x] `NavItem` (`Active`, `Default`) + `17–18px` Lucide icons & `BrandLogo` SVG
+  - [x] `StatCard` (`2:229`), `AlertBanner` (`Info`, `Warning`, `Danger`, `Success`), `Modal`, `ConfirmDialog`, `DataTable`, `Toast`, `EmptyState`
+- [x] Shared API client (`src/api/client.ts`) attaching `Authorization: Bearer <accessToken>` and intercepting `401` to clear session and redirect to `/login?reason=expired` (plus `downloadAuthenticatedFile` Blob helper)
+- [x] `AuthContext` + `ProtectedRoute` + role-based sidebar AppShell (`ADMINISTRATOR MENU`, `PHARMACIST MENU`, `CASHIER MENU`, responsive mobile/tablet drawer, footer with `Password` & `Logout`)
+- [x] Route map registered so Modules 2–5 plug in cleanly without editing shared files
 
 ---
 
 ## Module 1 — Auth, Shell, Users, Settings & Audit (Owner: Yoseph Tadesse | Branch: `feat/fe-m1-shell-auth-settings-audit`)
 **Figma Frames (10):** `4:36`, `4:67`, `4:85`, `4:103`, `4:120`, `5:1797`, `5:2020`, `15:1823`, `15:2824`, `6:2194`
-- [ ] **US-01** Login page — Default (`4:36`), Invalid credentials (`4:67`), Inactive account (`4:85`), 30-min session expired (`4:103`), Mobile (`6:2194`) wired to `POST /api/auth/login` + `GET /api/auth/me` + `POST /api/auth/logout`
-- [ ] **US-20** Change Password screen — shared modal/page (`4:120`, `15:1823`, `15:2824`) wired to `POST /api/auth/change-password` (>= 8 chars, confirm match, != current)
-- [ ] **US-02** 403 Access Denied view (`4:120`) for unauthorized role routes
-- [ ] **US-02** Admin Users Management (`5:1797`) wired to `GET/POST/PUT /api/users`, `PATCH /api/users/{id}/status`, `GET /api/users/roles` (self-deactivation guard surfaced)
-- [ ] **US-30** System Settings (`5:1797`) wired to `GET/PUT /api/settings` (`VATRate`, `NearExpiryDays`, `MaxCashierDiscount`, `ReceiptHeader`)
-- [ ] **US-29** Read-only Audit Log (`5:2020`) wired to `GET /api/audit-logs` with filters (`userId`, `actionType`, `tableName`, `fromDate`, `toDate`) + pagination
+- [x] **US-01** Login page — Default (`4:36`), Invalid credentials (`4:67`), Inactive account (`4:85`), 30-min session expired (`4:103`), Mobile (`6:2194`) wired to `POST /api/auth/login` + `GET /api/auth/me` + `POST /api/auth/logout`
+- [x] **US-20** Change Password screen — shared modal/page (`4:120`, `15:1823`, `15:2824`) wired to `POST /api/auth/change-password` (>= 8 chars, confirm match, != current)
+- [x] **US-02** 403 Access Denied view (`4:120`) for unauthorized role routes
+- [x] **US-02** Admin Users Management (`5:1797`) wired to `GET/POST/PUT /api/users`, `PATCH /api/users/{id}/status`, `GET /api/users/roles` (self-deactivation guard surfaced)
+- [x] **US-30** System Settings (`5:1797`) wired to `GET/PUT /api/settings` (`VATRate`, `NearExpiryDays`, `MaxCashierDiscount`, `ReceiptHeader`)
+- [x] **US-29** Read-only Audit Log (`5:2020`) wired to `GET /api/audit-logs` with filters (`userId`, `actionType`, `tableName`, `fromDate`, `toDate`) + pagination
 
 ---
 
