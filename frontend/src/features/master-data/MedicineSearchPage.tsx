@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { AlertBanner, Badge, Button, DataTable, EmptyState, InputField, type Column } from '../../components/ui';
 import { getMedicineAvailability, getMedicines } from './masterDataApi';
+import { useDebouncedValue } from './useDebouncedValue';
 import type { MedicineResponse } from './types';
 
 interface MedicineRow extends MedicineResponse {
@@ -50,10 +51,11 @@ export function MedicineSearchPage() {
     void load(search);
   }, [load, search]);
 
+  const debouncedSearch = useDebouncedValue(searchInput, 350);
+
   useEffect(() => {
-    const t = window.setTimeout(() => setSearch(searchInput.trim()), 350);
-    return () => window.clearTimeout(t);
-  }, [searchInput]);
+    setSearch(debouncedSearch.trim());
+  }, [debouncedSearch]);
 
   const columns: Column<MedicineRow>[] = [
     {
