@@ -8,6 +8,7 @@ import styles from './MasterData.module.css';
 interface Props {
   open: boolean;
   medicine: MedicineResponse | null;
+  /** Admin/Pharmacist can see batch breakdown; Cashier must see total qty only. */
   canSeeBatches: boolean;
   onClose: () => void;
 }
