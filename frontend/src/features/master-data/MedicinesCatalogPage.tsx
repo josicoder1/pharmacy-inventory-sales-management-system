@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Eye, Pencil, Plus, Power } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -99,11 +99,6 @@ export function MedicinesCatalogPage() {
     const t = window.setTimeout(() => setSearch(searchInput.trim()), 350);
     return () => window.clearTimeout(t);
   }, [searchInput]);
-
-  const categoryOptions = useMemo(() => {
-    const active = categories.filter((c) => c.isActive || c.categoryId === form.categoryId);
-    return [{ value: '', label: 'Select category' }, ...active.map((c) => ({ value: String(c.categoryId), label: c.categoryName + (c.isActive ? '' : ' (Inactive)') }))];
-  }, [categories, form.categoryId]);
 
   function openCreate() {
     setEditing(null);
@@ -209,17 +204,18 @@ export function MedicinesCatalogPage() {
   const columns: Column<MedicineResponse>[] = [
     {
       key: 'medicine',
-      header: 'Medicine',
+      header: 'Medicine (Name · Strength · Form)',
       render: (row) => (
         <div>
           <div style={{ fontWeight: 500 }}>{row.medicineName} <span className="text-muted">{row.strength}</span></div>
-          <div className="text-muted" style={{ fontSize: 12 }}>{row.genericName} · {row.dosageForm}</div>
+          <div className="text-muted" style={{ fontSize: 12 }}>{row.dosageForm} · {row.unit}</div>
         </div>
       ),
     },
+    { key: 'generic', header: 'Generic', render: (row) => <span className="text-muted">{row.genericName}</span> },
     { key: 'category', header: 'Category', render: (row) => row.categoryName },
-    { key: 'price', header: 'Price (ETB)', align: 'right', render: (row) => <span className="mono">{Number(row.sellingPrice).toFixed(2)}</span> },
-    { key: 'reorder', header: 'Reorder', align: 'right', render: (row) => <span className="mono">{row.reorderLevel}</span> },
+    { key: 'price', header: 'Price (ETB)', render: (row) => <div className="mono" style={{ textAlign: 'right' }}>{Number(row.sellingPrice).toFixed(2)}</div> },
+    { key: 'reorder', header: 'Reorder', render: (row) => <div className="mono" style={{ textAlign: 'right' }}>{row.reorderLevel}</div> },
     { key: 'rx', header: 'Rx', render: (row) => <Badge tone={row.isPrescriptionOnly ? 'warning' : 'neutral'}>{row.isPrescriptionOnly ? 'Prescription' : 'OTC'}</Badge> },
     { key: 'status', header: 'Status', render: (row) => <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge> },
     {
@@ -273,7 +269,7 @@ export function MedicinesCatalogPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'Edit Medicine' : 'Add Medicine'}
-        width="min(860px, calc(100vw - 32px))"
+        size="lg"
         footer={
           <>
             <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>Cancel</Button>
@@ -288,9 +284,20 @@ export function MedicinesCatalogPage() {
             <InputField label="Medicine name" value={form.medicineName} onChange={(e) => setForm((p) => ({ ...p, medicineName: e.target.value }))} placeholder="e.g. Amoxicillin" required />
             <InputField label="Generic name" value={form.genericName} onChange={(e) => setForm((p) => ({ ...p, genericName: e.target.value }))} placeholder="e.g. Amoxicillin" required />
             <InputField label="Strength" value={form.strength} onChange={(e) => setForm((p) => ({ ...p, strength: e.target.value }))} placeholder="e.g. 500 mg" required />
-            <SelectField label="Category" value={String(form.categoryId || '')} onChange={(e) => setForm((p) => ({ ...p, categoryId: Number(e.target.value) || 0 }))} options={categoryOptions} />
-            <SelectField label="Dosage form" value={form.dosageForm} onChange={(e) => setForm((p) => ({ ...p, dosageForm: e.target.value }))} options={[{ value: '', label: 'Select dosage form' }, ...dosageOptions.map((d) => ({ value: d, label: d }))]} />
-            <SelectField label="Unit" value={form.unit} onChange={(e) => setForm((p) => ({ ...p, unit: e.target.value }))} options={[{ value: '', label: 'Select unit' }, ...unitOptions.map((u) => ({ value: u, label: u }))]} />
+            <SelectField label="Category" value={String(form.categoryId || '')} onChange={(e) => setForm((p) => ({ ...p, categoryId: Number(e.target.value) || 0 }))}>
+              <option value="">Select category</option>
+              {categories.filter((c) => c.isActive || c.categoryId === form.categoryId).map((c) => (
+                <option key={c.categoryId} value={String(c.categoryId)}>{c.categoryName}{c.isActive ? '' : ' (Inactive)'}</option>
+              ))}
+            </SelectField>
+            <SelectField label="Dosage form" value={form.dosageForm} onChange={(e) => setForm((p) => ({ ...p, dosageForm: e.target.value }))}>
+              <option value="">Select dosage form</option>
+              {dosageOptions.map((d) => <option key={d} value={d}>{d}</option>)}
+            </SelectField>
+            <SelectField label="Unit" value={form.unit} onChange={(e) => setForm((p) => ({ ...p, unit: e.target.value }))}>
+              <option value="">Select unit</option>
+              {unitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
+            </SelectField>
             <InputField label="Selling price (ETB)" type="number" min={0} step="0.01" value={String(form.sellingPrice)} onChange={(e) => setForm((p) => ({ ...p, sellingPrice: Number(e.target.value) }))} />
             <InputField label="Reorder level" type="number" min={0} step="1" value={String(form.reorderLevel)} onChange={(e) => setForm((p) => ({ ...p, reorderLevel: Number(e.target.value) }))} />
           </div>
