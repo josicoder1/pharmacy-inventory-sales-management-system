@@ -239,9 +239,11 @@ export function MedicinesCatalogPage() {
         <div className={styles.searchWrap}>
           <InputField
             label="Search catalog"
+            type="search"
             placeholder="Search by name, generic, strength, dosage form"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            aria-label="Search medicines catalog"
           />
         </div>
 
