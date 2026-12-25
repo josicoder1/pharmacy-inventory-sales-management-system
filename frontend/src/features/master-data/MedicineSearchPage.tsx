@@ -150,9 +150,12 @@ export function MedicineSearchPage() {
           />
         )}
 
-        <p className="text-muted" style={{ fontSize: 12, marginTop: 12 }}>
-          <Search size={12} style={{ verticalAlign: 'middle' }} /> Showing total available quantity only{isCashier ? ' (cashier view)' : ''}. No batch number, expiry date, or cost price is displayed.
-        </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+          <p className="text-muted" style={{ fontSize: 12, margin: 0 }}>
+            <Search size={12} style={{ verticalAlign: 'middle' }} /> Showing total available quantity only{isCashier ? ' (cashier view)' : ''}. No batch number, expiry date, or cost price is displayed.
+          </p>
+          {!loading && <span className="text-muted" style={{ fontSize: 12 }}>{rows.length} result{rows.length === 1 ? '' : 's'}</span>}
+        </div>
       </div>
     </div>
   );
