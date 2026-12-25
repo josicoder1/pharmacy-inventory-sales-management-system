@@ -327,7 +327,7 @@ export function MedicinesCatalogPage() {
       <MedicineAvailabilityDrawer
         open={Boolean(availabilityMedicine)}
         medicine={availabilityMedicine}
-        canSeeBatches={role === 'Admin' || role === 'Pharmacist'}
+        canSeeBatches={role === 'Administrator' || role === 'Pharmacist'}
         onClose={() => setAvailabilityMedicine(null)}
       />
     </div>

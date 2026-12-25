@@ -7,7 +7,6 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  EmptyState,
   InputField,
   Modal,
   TextAreaField,
