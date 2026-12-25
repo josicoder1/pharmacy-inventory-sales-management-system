@@ -273,11 +273,11 @@ export function MedicinesCatalogPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Medicine'}</Button>
+            <Button type="submit" form="medicine-form" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Medicine'}</Button>
           </>
         }
       >
-        <form className="form-stack" onSubmit={handleSave}>
+        <form id="medicine-form" className="form-stack" onSubmit={handleSave}>
           {formError && <AlertBanner tone="danger">{formError}</AlertBanner>}
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>

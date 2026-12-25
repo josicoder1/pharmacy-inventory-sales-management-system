@@ -229,7 +229,7 @@ export function CategoriesPage() {
             <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>
               Cancel
             </Button>
-            <Button onClick={handleSave} disabled={saving}>
+            <Button type="submit" form="category-form" disabled={saving}>
               {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Category'}
             </Button>
           </>
