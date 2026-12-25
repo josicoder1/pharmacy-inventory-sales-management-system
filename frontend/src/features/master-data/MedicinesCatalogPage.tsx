@@ -17,6 +17,7 @@ import {
 import { MedicineAvailabilityDrawer } from './MedicineAvailabilityDrawer';
 import { useDebouncedValue } from './useDebouncedValue';
 import { medicineIdentityKey, normalizeText, validateMedicineForm } from './masterDataUtils';
+import styles from './MasterData.module.css';
 import {
   createMedicine,
   getCategories,
@@ -211,7 +212,7 @@ export function MedicinesCatalogPage() {
       key: 'action',
       header: 'Action',
       render: (row) => (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className={styles.inlineActions}>
           <Button variant="ghost" size="sm" onClick={() => setAvailabilityMedicine(row)}><Eye size={14} /> View</Button>
           <Button variant="ghost" size="sm" onClick={() => openEdit(row)}><Pencil size={14} /> Edit</Button>
           <Button variant="ghost" size="sm" onClick={() => setStatusTarget(row)}><Power size={14} /> {row.isActive ? 'Deactivate' : 'Reactivate'}</Button>
@@ -221,11 +222,11 @@ export function MedicinesCatalogPage() {
   ];
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className={styles.stack}>
       {pageError && <AlertBanner tone="danger" title="Medicines issue">{pageError}</AlertBanner>}
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className={styles.headerRow}>
           <div>
             <h2 className="section-title">Medicines Master Catalog</h2>
             <p className="text-muted" style={{ marginTop: 4 }}>
@@ -235,7 +236,7 @@ export function MedicinesCatalogPage() {
           <Button onClick={openCreate}><Plus size={16} /> Add Medicine</Button>
         </div>
 
-        <div style={{ marginBottom: 16, maxWidth: 420 }}>
+        <div className={styles.searchWrap}>
           <InputField
             label="Search catalog"
             placeholder="Search by name, generic, strength, dosage form"
@@ -269,7 +270,7 @@ export function MedicinesCatalogPage() {
         <form id="medicine-form" className="form-stack" onSubmit={handleSave}>
           {formError && <AlertBanner tone="danger">{formError}</AlertBanner>}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+          <div className={styles.formGrid}>
             <InputField label="Medicine name" value={form.medicineName} onChange={(e) => setForm((p) => ({ ...p, medicineName: e.target.value }))} placeholder="e.g. Amoxicillin" required />
             <InputField label="Generic name" value={form.genericName} onChange={(e) => setForm((p) => ({ ...p, genericName: e.target.value }))} placeholder="e.g. Amoxicillin" required />
             <InputField label="Strength" value={form.strength} onChange={(e) => setForm((p) => ({ ...p, strength: e.target.value }))} placeholder="e.g. 500 mg" required />
