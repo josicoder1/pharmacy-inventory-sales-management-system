@@ -174,7 +174,13 @@ export function ReturnSaleModal({
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {!completedReturn && (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void lookupReceipt(receiptQuery);
+            }}
+            style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}
+          >
             <div style={{ flex: 1 }}>
               <InputField
                 label="Receipt Number"
@@ -183,15 +189,11 @@ export function ReturnSaleModal({
                 onChange={(e) => setReceiptQuery(e.target.value)}
               />
             </div>
-            <Button
-              variant="secondary"
-              disabled={lookupLoading}
-              onClick={() => void lookupReceipt(receiptQuery)}
-            >
+            <Button type="submit" variant="secondary" disabled={lookupLoading}>
               <Search size={15} />
               {lookupLoading ? 'Looking up...' : 'Find Sale'}
             </Button>
-          </div>
+          </form>
         )}
 
         {lookupError && (
