@@ -3,6 +3,7 @@ import { ApiError } from '../../api/client';
 import { AlertBanner, Badge, DataTable, Modal, type Column } from '../../components/ui';
 import { getMedicineAvailability } from './masterDataApi';
 import type { BatchAvailabilityResponse, MedicineAvailabilityResponse, MedicineResponse } from './types';
+import styles from './MasterData.module.css';
 
 interface Props {
   open: boolean;
@@ -56,11 +57,11 @@ export function MedicineAvailabilityDrawer({ open, medicine, canSeeBatches, onCl
       title={medicine ? `Availability · ${medicine.medicineName} ${medicine.strength}` : 'Availability'}
       size="lg"
     >
-      <div style={{ display: 'grid', gap: 16 }}>
+      <div className={styles.stack}>
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
         <div className="card" style={{ padding: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className={styles.availabilityTotal}>
             <div>
               <div className="text-muted" style={{ fontSize: 12, marginBottom: 4 }}>Total available quantity</div>
               <div style={{ fontSize: 28, fontWeight: 700 }} className="mono">
