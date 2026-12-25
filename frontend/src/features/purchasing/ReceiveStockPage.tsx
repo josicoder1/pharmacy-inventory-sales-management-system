@@ -594,7 +594,7 @@ export function ReceiveStockPage() {
       </div>
 
       {activeTab === 'record' ? (
-        <form className="card form-stack" onSubmit={handleSubmitReceipt}>
+        <form className="card form-stack" onSubmit={handleSubmitReceipt} noValidate>
           <div className="card-header" style={{ marginBottom: 0 }}>
             <div className="po-mode-toggle">
               <button
@@ -638,13 +638,12 @@ export function ReceiveStockPage() {
             <div className="empty-state">Loading suppliers, medicines, and approved POs...</div>
           ) : (
             <>
-              <div className="filter-grid">
+              <div className="po-receive-fields-grid">
                 {mode === 'po' ? (
                   <SelectField
                     label="Approved / Partially Received PO"
                     value={selectedPoId}
                     onChange={(e) => handleSelectPo(e.target.value)}
-                    required
                   >
                     <option value="">Select purchase order...</option>
                     {receivablePos.map((po) => (
@@ -709,16 +708,16 @@ export function ReceiveStockPage() {
                   </div>
 
                   <div className="table-wrap">
-                    <table className="data-table">
+                    <table className="data-table po-compact-table">
                       <thead>
                         <tr>
-                          <th style={{ minWidth: 230 }}>Medicine</th>
-                          <th style={{ minWidth: 150 }}>Batch Number</th>
-                          <th style={{ width: 155 }}>Expiry Date</th>
-                          <th style={{ width: 120 }}>Qty Received</th>
-                          <th style={{ width: 140 }}>Cost Price (ETB)</th>
-                          <th className="po-num-cell" style={{ width: 130 }}>Line Cost</th>
-                          <th style={{ width: 64 }}>Remove</th>
+                          <th style={{ minWidth: 185 }}>Medicine</th>
+                          <th style={{ minWidth: 120 }}>Batch #</th>
+                          <th style={{ width: 138 }}>Expiry Date</th>
+                          <th style={{ width: 92 }}>Qty</th>
+                          <th style={{ width: 112 }}>Cost (ETB)</th>
+                          <th className="po-num-cell" style={{ width: 105 }}>Line Cost</th>
+                          <th style={{ width: 52 }}>Del</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -853,16 +852,16 @@ export function ReceiveStockPage() {
                 />
               ) : (
                 <div className="table-wrap">
-                  <table className="data-table">
+                  <table className="data-table po-compact-table">
                     <thead>
                       <tr>
-                        <th style={{ minWidth: 210 }}>Ordered Medicine</th>
+                        <th style={{ minWidth: 170 }}>Medicine</th>
                         <th className="po-num-cell">Ord / Rec / Out</th>
-                        <th style={{ minWidth: 145 }}>Batch Number</th>
-                        <th style={{ width: 150 }}>Expiry Date</th>
-                        <th style={{ width: 115 }}>Qty Now</th>
-                        <th style={{ width: 135 }}>Cost Price (ETB)</th>
-                        <th style={{ width: 110 }}>Batch Split</th>
+                        <th style={{ minWidth: 118 }}>Batch #</th>
+                        <th style={{ width: 138 }}>Expiry Date</th>
+                        <th style={{ width: 84 }}>Qty Now</th>
+                        <th style={{ width: 108 }}>Cost (ETB)</th>
+                        <th style={{ width: 92 }}>Split</th>
                       </tr>
                     </thead>
                     <tbody>

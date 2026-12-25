@@ -63,7 +63,7 @@ export function CancelPurchaseOrderModal({
         </>
       }
     >
-      <form id="cancel-po-form" className="form-stack" onSubmit={handleSubmit}>
+      <form id="cancel-po-form" className="form-stack" onSubmit={handleSubmit} noValidate>
         <AlertBanner tone="warning" title="Permanent workflow action">
           Once cancelled, this purchase order can no longer be edited, approved, or used to receive stock.
         </AlertBanner>

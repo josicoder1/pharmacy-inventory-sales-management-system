@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
-  Eye,
   PackagePlus,
   Pencil,
   Plus,
@@ -204,10 +203,11 @@ export function PurchaseOrdersPage() {
     {
       key: 'orderNumber',
       header: 'PO #',
+      className: 'po-nowrap',
       render: (row) => (
         <button
           type="button"
-          className="link-btn mono"
+          className="link-btn mono po-nowrap"
           onClick={() => void handleOpenDetail(row.purchaseOrderId)}
         >
           {row.orderNumber}
@@ -267,8 +267,9 @@ export function PurchaseOrdersPage() {
               size="sm"
               onClick={() => void handleOpenDetail(row.purchaseOrderId)}
               title="View & Print PO"
+              aria-label={`View and print ${row.orderNumber}`}
             >
-              <Eye size={14} /> <Printer size={14} />
+              <Printer size={14} /> View
             </Button>
 
             <Button

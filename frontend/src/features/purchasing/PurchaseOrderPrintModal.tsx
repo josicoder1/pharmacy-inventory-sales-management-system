@@ -126,14 +126,13 @@ export function PurchaseOrderPrintModal({
           )}
 
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table po-compact-table">
               <thead>
                 <tr>
                   <th>Medicine</th>
-                  <th>Form / Unit</th>
-                  <th className="po-num-cell">Ordered</th>
-                  <th className="po-num-cell">Received</th>
-                  <th className="po-num-cell">Outstanding</th>
+                  <th className="po-num-cell">Ord</th>
+                  <th className="po-num-cell">Rec</th>
+                  <th className="po-num-cell">Out</th>
                   <th className="po-num-cell">Unit Cost</th>
                   <th className="po-num-cell">Line Total</th>
                 </tr>
@@ -144,11 +143,8 @@ export function PurchaseOrderPrintModal({
                     <td>
                       <div style={{ fontWeight: 600 }}>{line.medicineName}</div>
                       <div className="text-muted" style={{ fontSize: 11.5 }}>
-                        {line.genericName} · {line.strength}
+                        {line.genericName} · {line.strength} · {line.dosageForm} / {line.unit}
                       </div>
-                    </td>
-                    <td>
-                      {line.dosageForm} / {line.unit}
                     </td>
                     <td className="mono po-num-cell">{line.quantityOrdered}</td>
                     <td className="mono po-num-cell">{line.quantityReceivedSoFar}</td>

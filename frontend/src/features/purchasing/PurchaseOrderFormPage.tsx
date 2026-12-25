@@ -313,7 +313,7 @@ export function PurchaseOrderFormPage() {
         </AlertBanner>
       )}
 
-      <form className="card form-stack" onSubmit={handleSubmit}>
+      <form className="card form-stack" onSubmit={handleSubmit} noValidate>
         <div className="filter-grid">
           <SelectField
             label="Supplier"
