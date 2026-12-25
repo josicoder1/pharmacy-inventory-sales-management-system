@@ -245,9 +245,7 @@ export function SuppliersPage() {
             <input type="checkbox" checked={form.isActive} onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))} />
             Active supplier
           </label>
-          <p className="text-muted" style={{ fontSize: 12 }}>
-            Soft deactivation keeps transaction history (BR-14). Deactivated suppliers cannot be used for new receiving.
-          </p>
+          <AlertBanner tone="info">Soft deactivation keeps transaction history (BR-14). Deactivated suppliers cannot be used for new receiving.</AlertBanner>
         </form>
       </Modal>
 
