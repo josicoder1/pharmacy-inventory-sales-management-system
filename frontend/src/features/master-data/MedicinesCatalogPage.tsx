@@ -15,6 +15,7 @@ import {
   type Column,
 } from '../../components/ui';
 import { MedicineAvailabilityDrawer } from './MedicineAvailabilityDrawer';
+import { useDebouncedValue } from './useDebouncedValue';
 import {
   createMedicine,
   getCategories,
@@ -94,11 +95,11 @@ export function MedicinesCatalogPage() {
     void load(search);
   }, [load, search]);
 
-  // simple debounce
+  const debouncedSearch = useDebouncedValue(searchInput, 350);
+
   useEffect(() => {
-    const t = window.setTimeout(() => setSearch(searchInput.trim()), 350);
-    return () => window.clearTimeout(t);
-  }, [searchInput]);
+    setSearch(debouncedSearch.trim());
+  }, [debouncedSearch]);
 
   function openCreate() {
     setEditing(null);
