@@ -14,6 +14,7 @@ import {
   type Column,
 } from '../../components/ui';
 import { createCategory, deleteCategory, getCategories, updateCategory } from './masterDataApi';
+import { normalizeText, validateCategoryName } from './masterDataUtils';
 import type { CategoryResponse, SaveCategoryRequest } from './types';
 
 const emptyForm: SaveCategoryRequest = {
@@ -85,19 +86,15 @@ export function CategoriesPage() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
-    const name = form.categoryName.trim();
-    if (!name) {
-      setFormError('Category name is required.');
-      return;
-    }
-    if (name.length > 100) {
-      setFormError('Category name must be 100 characters or fewer.');
+    const validationError = validateCategoryName(form.categoryName);
+    if (validationError) {
+      setFormError(validationError);
       return;
     }
 
     const payload: SaveCategoryRequest = {
-      categoryName: name,
-      description: form.description?.trim() || null,
+      categoryName: normalizeText(form.categoryName),
+      description: normalizeText(form.description ?? '') || null,
       isActive: form.isActive,
     };
 
