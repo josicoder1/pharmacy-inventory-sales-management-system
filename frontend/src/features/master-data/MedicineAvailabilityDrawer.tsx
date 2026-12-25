@@ -46,7 +46,7 @@ export function MedicineAvailabilityDrawer({ open, medicine, canSeeBatches, onCl
   const batchColumns: Column<BatchAvailabilityResponse>[] = [
     { key: 'batch', header: 'Batch #', render: (row) => <span className="mono">{row.batchNumber}</span> },
     { key: 'expiry', header: 'Expiry Date', render: (row) => <span className="mono">{formatDate(row.expiryDate)}</span> },
-    { key: 'qty', header: 'Remaining Qty', align: 'right', render: (row) => <span className="mono">{row.remainingQuantity}</span> },
+    { key: 'qty', header: 'Remaining Qty', render: (row) => <div className="mono" style={{ textAlign: 'right' }}>{row.remainingQuantity}</div> },
   ];
 
   return (
@@ -54,7 +54,7 @@ export function MedicineAvailabilityDrawer({ open, medicine, canSeeBatches, onCl
       open={open}
       onClose={onClose}
       title={medicine ? `Availability · ${medicine.medicineName} ${medicine.strength}` : 'Availability'}
-      width="min(760px, calc(100vw - 32px))"
+      size="lg"
     >
       <div style={{ display: 'grid', gap: 16 }}>
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
