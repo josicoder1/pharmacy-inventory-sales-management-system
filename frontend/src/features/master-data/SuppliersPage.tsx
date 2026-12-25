@@ -21,6 +21,7 @@ import {
   updateSupplierStatus,
 } from './masterDataApi';
 import { normalizeText, validateSupplierForm } from './masterDataUtils';
+import styles from './MasterData.module.css';
 import type { SaveSupplierRequest, SupplierResponse } from './types';
 
 const emptyForm: SaveSupplierRequest = {
@@ -180,7 +181,7 @@ export function SuppliersPage() {
       key: 'action',
       header: 'Action',
       render: (row) => (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className={styles.inlineActions}>
           <Button variant="ghost" size="sm" onClick={() => openEdit(row)}><Pencil size={14} /> Edit</Button>
           <Button variant="ghost" size="sm" onClick={() => setStatusTarget(row)}>
             <Power size={14} /> {row.isActive ? 'Deactivate' : 'Reactivate'}
@@ -192,11 +193,11 @@ export function SuppliersPage() {
   ];
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className={styles.stack}>
       {pageError && <AlertBanner tone="danger" title="Suppliers issue">{pageError}</AlertBanner>}
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className={styles.headerRow}>
           <div>
             <h2 className="section-title">Approved Suppliers</h2>
             <p className="text-muted" style={{ marginTop: 4 }}>
@@ -206,7 +207,7 @@ export function SuppliersPage() {
           <Button onClick={openCreate}><Plus size={16} /> Add Supplier</Button>
         </div>
 
-        <div style={{ marginBottom: 16, maxWidth: 360 }}>
+        <div className={styles.searchWrap}>
           <InputField label="Search suppliers" placeholder="Search name, phone, email" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 
