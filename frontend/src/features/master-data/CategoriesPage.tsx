@@ -260,6 +260,9 @@ export function CategoriesPage() {
             />
             Active category
           </label>
+          <p className="text-muted" style={{ fontSize: 12 }}>
+            If a category is already used by medicines, delete will be blocked (409). Use inactive status instead.
+          </p>
         </form>
       </Modal>
 
