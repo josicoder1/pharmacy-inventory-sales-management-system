@@ -278,7 +278,7 @@ export function PosPage() {
           }`}
         >
           <div className="card-header" style={{ marginBottom: 0 }}>
-            <h2 className="section-title">Current Sale & Checkout</h2>
+            <h2 className="section-title">Current Sale Cart ({totalCartUnits} Items)</h2>
           </div>
 
           <SalesCart
@@ -344,7 +344,9 @@ export function PosPage() {
             </div>
             <div className="sales-total-row sales-total-row-grand">
               <span>Grand Total</span>
-              <span className="mono">{formatEtb(totals.grandTotal)}</span>
+              <span className="mono" style={{ color: 'var(--color-primary)' }}>
+                {formatEtb(totals.grandTotal)}
+              </span>
             </div>
           </div>
 
@@ -392,6 +394,12 @@ export function PosPage() {
         submitting={submitting}
         error={approvalError}
         onClose={() => setApprovalModalOpen(false)}
+        onResetToLimit={() => {
+          setDiscountPercentInput(String(maxCashierDiscount));
+          setDiscountReason('');
+          setApprovalError(null);
+          setApprovalModalOpen(false);
+        }}
         onConfirm={(approval) => {
           setDiscountReason(approval.discountReason);
           void submitSale(approval);

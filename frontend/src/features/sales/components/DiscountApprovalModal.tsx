@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { AlertBanner, Button, InputField, Modal, TextAreaField } from '../../../components/ui';
+import { AlertBanner, Badge, Button, InputField, Modal, TextAreaField } from '../../../components/ui';
 
 interface DiscountApprovalModalProps {
   open: boolean;
@@ -10,6 +10,7 @@ interface DiscountApprovalModalProps {
   submitting: boolean;
   error: string | null;
   onClose: () => void;
+  onResetToLimit: () => void;
   onConfirm: (payload: {
     discountReason: string;
     approverUsername: string;
@@ -25,6 +26,7 @@ export function DiscountApprovalModal({
   submitting,
   error,
   onClose,
+  onResetToLimit,
   onConfirm,
 }: DiscountApprovalModalProps) {
   const [discountReason, setDiscountReason] = useState(initialReason);
@@ -59,6 +61,9 @@ export function DiscountApprovalModal({
       onClose={onClose}
       footer={
         <>
+          <Button variant="secondary" onClick={onResetToLimit} disabled={submitting}>
+            Reset to {maxCashierDiscount}%
+          </Button>
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
@@ -74,10 +79,14 @@ export function DiscountApprovalModal({
         onSubmit={handleSubmit}
         style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
       >
-        <AlertBanner tone="warning" title="Cashier Discount Limit Exceeded">
+        <div>
+          <Badge tone="warning">Supervisor Approval Required</Badge>
+        </div>
+
+        <AlertBanner tone="warning" title={`Discount Above Cashier Limit (${maxCashierDiscount}%)`}>
           Requested discount (<span className="mono">{discountPercent}%</span>) exceeds the cashier
           limit (<span className="mono">{maxCashierDiscount}%</span>). A Pharmacist or Administrator
-          must authorize this sale.
+          must authorize this sale and record a reason.
         </AlertBanner>
 
         {displayError && (

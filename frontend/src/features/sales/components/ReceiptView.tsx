@@ -10,12 +10,26 @@ export function ReceiptView({ receipt }: ReceiptViewProps) {
   return (
     <div className="sales-receipt-paper">
       <div className="sales-receipt-header">
-        <h2 className="section-title">{receipt.receiptHeader || 'PharmaCare Pharmacy'}</h2>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            width: '100%',
+          }}
+        >
+          <h2 className="section-title">{receipt.receiptHeader || 'PharmaCare Pharmacy'}</h2>
+          {receipt.isReprint ? (
+            <Badge tone="warning">REPRINT</Badge>
+          ) : (
+            <Badge tone="success">ORIGINAL RECEIPT</Badge>
+          )}
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span className="mono" style={{ fontSize: 13, fontWeight: 700 }}>
             {receipt.receiptNumber}
           </span>
-          {receipt.isReprint && <Badge tone="warning">REPRINT</Badge>}
         </div>
         <span className="text-muted">Official Customer Sales Receipt</span>
       </div>
