@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { AlertBanner, Badge, Button, DataTable, EmptyState, InputField, type Column } from '../../components/ui';
 import { getMedicineAvailability, getMedicines } from './masterDataApi';
 import { useDebouncedValue } from './useDebouncedValue';
+import styles from './MasterData.module.css';
 import type { MedicineResponse } from './types';
 
 interface MedicineRow extends MedicineResponse {
@@ -95,7 +96,7 @@ export function MedicineSearchPage() {
   const showEmptySearch = !loading && !error && rows.length === 0;
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className={styles.stack}>
       {isCashier && (
         <AlertBanner tone="info" title="Total quantity only">
           You can search medicines and see total available quantity for billing. Batch number, expiry date, and cost price are restricted for cashier role.
@@ -104,7 +105,7 @@ export function MedicineSearchPage() {
       {error && <AlertBanner tone="danger" title="Medicine search issue">{error}</AlertBanner>}
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className={styles.headerRow}>
           <div>
             <h2 className="section-title">Medicine Availability Lookup</h2>
             <p className="text-muted" style={{ marginTop: 4 }}>
@@ -118,7 +119,7 @@ export function MedicineSearchPage() {
           )}
         </div>
 
-        <div style={{ marginBottom: 16, maxWidth: 460 }}>
+        <div className={styles.searchWrapWide}>
           <InputField
             label="Search medicines"
             placeholder="e.g. Amoxicillin 500 mg"
@@ -152,7 +153,7 @@ export function MedicineSearchPage() {
           />
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+        <div className={styles.tableMeta}>
           <p className="text-muted" style={{ fontSize: 12, margin: 0 }}>
             <Search size={12} style={{ verticalAlign: 'middle' }} /> Showing total available quantity only{isCashier ? ' (cashier view)' : ''}. No batch number, expiry date, or cost price is displayed.
           </p>
