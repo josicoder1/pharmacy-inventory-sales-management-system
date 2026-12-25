@@ -15,6 +15,7 @@ import {
 } from '../../components/ui';
 import { createCategory, deleteCategory, getCategories, updateCategory } from './masterDataApi';
 import { normalizeText, validateCategoryName } from './masterDataUtils';
+import styles from './MasterData.module.css';
 import type { CategoryResponse, SaveCategoryRequest } from './types';
 
 const emptyForm: SaveCategoryRequest = {
@@ -160,7 +161,7 @@ export function CategoriesPage() {
       key: 'action',
       header: 'Action',
       render: (row) => (
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className={styles.inlineActions}>
           <Button variant="ghost" size="sm" onClick={() => openEdit(row)} aria-label={`Edit ${row.categoryName}`}>
             <Pencil size={14} /> Edit
           </Button>
@@ -178,7 +179,7 @@ export function CategoriesPage() {
   ];
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className={styles.stack}>
       {pageError && (
         <AlertBanner tone="danger" title="Categories issue">
           {pageError}
@@ -186,7 +187,7 @@ export function CategoriesPage() {
       )}
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className={styles.headerRow}>
           <div>
             <h2 className="section-title">Medicine Categories</h2>
             <p className="text-muted" style={{ marginTop: 4 }}>
@@ -198,7 +199,7 @@ export function CategoriesPage() {
           </Button>
         </div>
 
-        <div style={{ marginBottom: 16, maxWidth: 360 }}>
+        <div className={styles.searchWrap}>
           <InputField
             label="Search categories"
             placeholder="Search by name or description"
