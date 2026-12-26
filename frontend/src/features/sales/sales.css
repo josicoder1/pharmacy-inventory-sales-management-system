@@ -1,0 +1,399 @@
+/* ---------- Module 4: Sales POS, Receipt, History & Returns ---------- */
+
+.sales-pos-tabs {
+  display: none;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.sales-pos-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.sales-catalog-search {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-end;
+  margin-bottom: var(--space-md);
+}
+
+.sales-catalog-list {
+  display: grid;
+  gap: var(--space-sm);
+  max-height: 580px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.sales-medicine-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sales-medicine-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-subtle);
+}
+
+.sales-medicine-card-disabled {
+  opacity: 0.72;
+  background: var(--color-surface-subtle);
+}
+
+.sales-medicine-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sales-medicine-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sales-medicine-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--color-on-surface);
+}
+
+.sales-medicine-sub {
+  font-size: 12px;
+  color: var(--color-on-surface-muted);
+}
+
+.sales-medicine-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.sales-medicine-price {
+  text-align: right;
+}
+
+.sales-cart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  position: sticky;
+  top: calc(var(--topbar-height) + 16px);
+}
+
+.sales-cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.sales-cart-item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sales-cart-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.sales-cart-item-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.sales-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.sales-qty-stepper button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sales-qty-stepper button:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+}
+
+.sales-qty-stepper input {
+  width: 48px;
+  height: 30px;
+  border: none;
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+}
+
+.sales-totals-box {
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sales-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--color-on-surface-subtle);
+}
+
+.sales-total-row-grand {
+  border-top: 1px dashed var(--color-border-strong);
+  padding-top: 8px;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+}
+
+.sales-payment-methods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sales-payment-pill {
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 140ms ease;
+}
+
+.sales-payment-pill:hover {
+  border-color: var(--color-primary);
+}
+
+.sales-payment-pill-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+/* ---------- Receipt View & Print ---------- */
+.sales-receipt-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sales-receipt-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.sales-receipt-paper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 28px;
+}
+
+.sales-receipt-header {
+  text-align: center;
+  border-bottom: 1px dashed var(--color-border-strong);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.sales-receipt-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+}
+
+.sales-receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+
+.sales-receipt-table th,
+.sales-receipt-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.sales-receipt-table th.num,
+.sales-receipt-table td.num {
+  text-align: right;
+}
+
+/* ---------- Sales History Filters ---------- */
+.sales-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.sales-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sales-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 12px;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  margin-bottom: 16px;
+}
+
+.sales-return-line {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-surface-subtle);
+}
+
+.sales-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  cursor: pointer;
+}
+
+/* ---------- Responsive (Tablet 834px & Mobile 390px) ---------- */
+@media (max-width: 1024px) {
+  .sales-pos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-cart-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .sales-pos-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sales-pos-panel-hidden-mobile {
+    display: none;
+  }
+
+  .sales-medicine-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sales-medicine-actions {
+    justify-content: space-between;
+  }
+
+  .sales-payment-methods {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-receipt-paper {
+    padding: 16px;
+  }
+
+  .sales-receipt-meta-grid,
+  .sales-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Print Stylesheet ---------- */
+@media print {
+  .no-print,
+  .app-sidebar,
+  .app-topbar,
+  .sales-receipt-toolbar {
+    display: none !important;
+  }
+
+  .app-main,
+  .app-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .sales-receipt-shell {
+    max-width: 100% !important;
+  }
+
+  .sales-receipt-paper {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
