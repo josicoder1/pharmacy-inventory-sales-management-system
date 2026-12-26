@@ -1,0 +1,70 @@
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.searchWrap {
+  margin-bottom: 16px;
+  max-width: 420px;
+}
+
+.searchWrapWide {
+  margin-bottom: 16px;
+  max-width: 460px;
+}
+
+.tableMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.inlineActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.availabilityTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .headerRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchWrap,
+  .searchWrapWide {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .inlineActions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

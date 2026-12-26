@@ -11,6 +11,7 @@ import {
   ReceiveStockPage,
 } from './features/purchasing';
 import { ModulePlaceholder } from './features/ModulePlaceholder';
+import { CategoriesPage, MedicineSearchPage, MedicinesCatalogPage, SuppliersPage } from './features/master-data';
 import { homeRouteForRole } from './types/auth';
 
 function RootRedirect() {
@@ -73,12 +74,7 @@ export function App() {
         path="/categories"
         element={
           <ProtectedRoute title="Categories" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Categories Management"
-              owner="Oliad Dandena Lamesa"
-              branch="feat/fe-m2-master-data-search"
-              stories="US-03"
-            />
+            <CategoriesPage />
           </ProtectedRoute>
         }
       />
@@ -86,12 +82,7 @@ export function App() {
         path="/suppliers"
         element={
           <ProtectedRoute title="Suppliers" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Suppliers Directory"
-              owner="Oliad Dandena Lamesa"
-              branch="feat/fe-m2-master-data-search"
-              stories="US-05"
-            />
+            <SuppliersPage />
           </ProtectedRoute>
         }
       />
@@ -99,12 +90,7 @@ export function App() {
         path="/medicines"
         element={
           <ProtectedRoute title="Medicines Catalog" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Medicines Catalog & Batches"
-              owner="Oliad Dandena Lamesa"
-              branch="feat/fe-m2-master-data-search"
-              stories="US-04, US-07"
-            />
+            <MedicinesCatalogPage />
           </ProtectedRoute>
         }
       />
@@ -112,12 +98,7 @@ export function App() {
         path="/medicine-search"
         element={
           <ProtectedRoute title="Medicine Search" allowedRoles={['Administrator', 'Pharmacist', 'Cashier']}>
-            <ModulePlaceholder
-              moduleName="Cashier Medicine Search (Total Qty Only)"
-              owner="Oliad Dandena Lamesa"
-              branch="feat/fe-m2-master-data-search"
-              stories="US-07"
-            />
+            <MedicineSearchPage />
           </ProtectedRoute>
         }
       />
