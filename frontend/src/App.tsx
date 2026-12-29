@@ -12,6 +12,7 @@ import {
 } from './features/purchasing';
 import { ModulePlaceholder } from './features/ModulePlaceholder';
 import { CategoriesPage, MedicineSearchPage, MedicinesCatalogPage, SuppliersPage } from './features/master-data';
+import { PosPage, ReceiptPage, SalesHistoryPage } from './features/sales';
 import { homeRouteForRole } from './types/auth';
 
 function RootRedirect() {
@@ -142,12 +143,7 @@ export function App() {
         path="/pos"
         element={
           <ProtectedRoute title="New Sale (POS)" allowedRoles={['Administrator', 'Pharmacist', 'Cashier']}>
-            <ModulePlaceholder
-              moduleName="New Sale (POS)"
-              owner="Borifan Dabasa Erkisa"
-              branch="feat/fe-m4-sales-pos-returns"
-              stories="US-11, US-24, US-25, US-27"
-            />
+            <PosPage />
           </ProtectedRoute>
         }
       />
@@ -155,12 +151,7 @@ export function App() {
         path="/sales"
         element={
           <ProtectedRoute title="Sales History" allowedRoles={['Administrator', 'Pharmacist', 'Cashier']}>
-            <ModulePlaceholder
-              moduleName="Sales History, Cancel & Returns"
-              owner="Borifan Dabasa Erkisa"
-              branch="feat/fe-m4-sales-pos-returns"
-              stories="US-13, US-14, US-26"
-            />
+            <SalesHistoryPage />
           </ProtectedRoute>
         }
       />
@@ -168,12 +159,7 @@ export function App() {
         path="/sales/:saleId/receipt"
         element={
           <ProtectedRoute title="Customer Receipt" allowedRoles={['Administrator', 'Pharmacist', 'Cashier']}>
-            <ModulePlaceholder
-              moduleName="Customer Receipt & Reprint"
-              owner="Borifan Dabasa Erkisa"
-              branch="feat/fe-m4-sales-pos-returns"
-              stories="US-12"
-            />
+            <ReceiptPage />
           </ProtectedRoute>
         }
       />
