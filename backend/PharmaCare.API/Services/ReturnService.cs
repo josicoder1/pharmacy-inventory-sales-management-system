@@ -124,7 +124,7 @@ public sealed class ReturnService(
             .ToDictionary(g => g.Key, g => g.Sum(x => x.QuantityReturned));
 
         var detailsById = sale.Details.ToDictionary(d => d.SaleDetailId);
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = DateOnly.FromDateTime(AppClock.Now);
         var returnNumber = $"RET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..31];
 
         var customerReturn = new CustomerReturn

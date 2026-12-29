@@ -165,7 +165,7 @@ public sealed class SalesService(
         _db.Sales.Add(sale);
         await _db.SaveChangesAsync(cancellationToken);
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = DateOnly.FromDateTime(AppClock.Now);
         foreach (var detail in sale.Details)
         {
             var remainingToAllocate = detail.Quantity;

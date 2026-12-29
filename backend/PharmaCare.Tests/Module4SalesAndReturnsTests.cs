@@ -443,7 +443,7 @@ public sealed class Module4SalesAndReturnsTests
 
         static Module4TestDb()
         {
-            SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlite3());
+            SQLitePCL.Batteries_V2.Init();
         }
 
         private Module4TestDb(SqliteConnection connection, PharmacyDbContext db, string role, int userId)

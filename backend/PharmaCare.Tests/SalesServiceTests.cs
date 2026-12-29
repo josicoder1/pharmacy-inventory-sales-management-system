@@ -150,7 +150,7 @@ public sealed class SalesServiceTests
 
         static TestDatabase()
         {
-            SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlite3());
+            SQLitePCL.Batteries_V2.Init();
         }
 
         private TestDatabase(SqliteConnection connection, PharmacyDbContext db, string role)
