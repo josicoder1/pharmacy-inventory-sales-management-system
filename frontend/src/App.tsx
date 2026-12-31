@@ -10,9 +10,15 @@ import {
   PurchaseOrdersPage,
   ReceiveStockPage,
 } from './features/purchasing';
-import { ModulePlaceholder } from './features/ModulePlaceholder';
 import { CategoriesPage, MedicineSearchPage, MedicinesCatalogPage, SuppliersPage } from './features/master-data';
 import { PosPage, ReceiptPage, SalesHistoryPage } from './features/sales';
+import { DashboardPage } from './features/inventory-reports/DashboardPage';
+import { PharmacistHomePage } from './features/inventory-reports/PharmacistHomePage';
+import { AlertsPage } from './features/inventory-reports/AlertsPage';
+import { StockPage } from './features/inventory-reports/StockPage';
+import { StocktakePage } from './features/inventory-reports/StocktakePage';
+import { ReportsPage } from './features/inventory-reports/ReportsPage';
+import { ShiftSummaryPage } from './features/inventory-reports/ShiftSummaryPage';
 import { homeRouteForRole } from './types/auth';
 
 function RootRedirect() {
@@ -169,12 +175,7 @@ export function App() {
         path="/dashboard"
         element={
           <ProtectedRoute title="Administrator Dashboard" allowedRoles={['Administrator']}>
-            <ModulePlaceholder
-              moduleName="Administrator Dashboard"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-19"
-            />
+            <DashboardPage />
           </ProtectedRoute>
         }
       />
@@ -182,12 +183,7 @@ export function App() {
         path="/pharmacist"
         element={
           <ProtectedRoute title="Pharmacist Workspace" allowedRoles={['Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Pharmacist Workspace (Home & Alerts)"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-09, US-10, US-23"
-            />
+            <PharmacistHomePage />
           </ProtectedRoute>
         }
       />
@@ -195,12 +191,7 @@ export function App() {
         path="/stock"
         element={
           <ProtectedRoute title="Stock & Batches" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Stock & Batches / Write-Off / Movements"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-07, US-08, US-18"
-            />
+            <StockPage />
           </ProtectedRoute>
         }
       />
@@ -208,12 +199,7 @@ export function App() {
         path="/alerts"
         element={
           <ProtectedRoute title="Low-Stock & Expiry Alerts" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Low-Stock & Expiry Alerts"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-09, US-10"
-            />
+            <AlertsPage />
           </ProtectedRoute>
         }
       />
@@ -221,12 +207,7 @@ export function App() {
         path="/stocktake"
         element={
           <ProtectedRoute title="Physical Stocktake" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Physical Stocktake"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-28"
-            />
+            <StocktakePage />
           </ProtectedRoute>
         }
       />
@@ -234,12 +215,7 @@ export function App() {
         path="/reports"
         element={
           <ProtectedRoute title="Reports Suite" allowedRoles={['Administrator', 'Pharmacist']}>
-            <ModulePlaceholder
-              moduleName="Reports Suite"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-15, US-16, US-17, US-32"
-            />
+            <ReportsPage />
           </ProtectedRoute>
         }
       />
@@ -247,12 +223,7 @@ export function App() {
         path="/my-shift-summary"
         element={
           <ProtectedRoute title="My Shift Summary" allowedRoles={['Cashier']}>
-            <ModulePlaceholder
-              moduleName="Cashier My Shift Summary"
-              owner="Sinishaw Bezabih"
-              branch="feat/fe-m5-stock-alerts-reports"
-              stories="US-31"
-            />
+            <ShiftSummaryPage />
           </ProtectedRoute>
         }
       />
