@@ -51,6 +51,211 @@
   align-items: center;
 }
 
+/* ---------- Sharp Medicine Search Table ---------- */
+.sharpTable :global(.table-wrap) {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(22, 33, 62, 0.05);
+}
+
+.sharpTable :global(.data-table thead th) {
+  background: var(--color-navy);
+  color: #f8fafc;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-bottom: none;
+}
+
+.sharpTable :global(.data-table tbody td) {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.sharpTable :global(.data-table tbody tr:nth-child(even) td) {
+  background: #fafcff;
+}
+
+.sharpTable :global(.data-table tbody tr:hover td) {
+  background: #eef4ff;
+}
+
+.medCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.medTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.medName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.medStrength {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: #edf2fb;
+  color: #334155;
+  border: 1px solid #d5e0f2;
+}
+
+.medSub {
+  font-size: 12px;
+  color: var(--color-on-surface-muted);
+}
+
+.categoryChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #f5f8fd;
+  border: 1px solid #dce5f4;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.priceValue {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-navy);
+  white-space: nowrap;
+}
+
+.centerCol {
+  text-align: center !important;
+}
+
+.availabilityCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.qtyPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f1f5fb;
+  border: 1px solid #d4dfef;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+/* ---------- Sharp Medicine Detail Hero ---------- */
+.detailHero {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.detailAccent {
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-navy) 0%, var(--color-primary) 72%, #f2c94c 100%);
+}
+
+.detailHeroBody {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.detailHeroLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.detailMedTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-navy);
+  letter-spacing: -0.02em;
+}
+
+.detailMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.detailStatChip {
+  font-size: 12px;
+  color: var(--color-on-surface-subtle);
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #fafcff;
+  border: 1px solid #e2e8f0;
+}
+
+.detailStatChip strong {
+  color: var(--color-navy);
+}
+
+.detailQtyBox {
+  text-align: right;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #f5f8fd;
+  border: 1px solid #d4dfef;
+  flex-shrink: 0;
+}
+
+.detailLabel {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-on-surface-muted);
+}
+
+.detailQtyValue {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-navy);
+}
+
+.detailSectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.batchNo {
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
 @media (max-width: 900px) {
   .headerRow {
     flex-direction: column;
