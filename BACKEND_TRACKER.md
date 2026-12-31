@@ -31,10 +31,10 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified in Swagge
 - [x] **US-30** `GET/PUT /api/settings` (`VATRate` 0–100, `NearExpiryDays` 1–365, `MaxCashierDiscount` 0–100, `ReceiptHeader`, cache invalidation, audit log)
 
 ## Module 2 — Master Data & Search (Owner: Oliad Dandena Lamesa | Branch: `feat/m2-master-data-search`)
-- [ ] **US-03** Categories CRUD (`/api/categories`, unique name `BR-01`, delete blocked when in use)
-- [ ] **US-04** Medicines CRUD (`/api/medicines`, unique Name+Strength+Form `BR-01`, `PRICE_CHANGE` audit, soft deactivate `BR-14`)
-- [ ] **US-05** Suppliers CRUD (`/api/suppliers`, unique name `BR-01`, required phone, soft deactivate `BR-14`)
-- [ ] **US-07** Medicine search (`GET /api/medicines?search=...`) + role-filtered availability (`/api/medicines/{id}/availability`: batches for Admin/Pharmacist, total only for Cashier)
+- [x] **US-03** Categories CRUD (`/api/categories`, unique name `BR-01`, delete blocked when in use)
+- [x] **US-04** Medicines CRUD (`/api/medicines`, unique Name+Strength+Form `BR-01`, `PRICE_CHANGE` audit, soft deactivate `BR-14`)
+- [x] **US-05** Suppliers CRUD (`/api/suppliers`, unique name `BR-01`, required phone, soft deactivate `BR-14`)
+- [x] **US-07** Medicine search (`/api/medicines/search`) + role-filtered availability (`/api/medicines/{id}/availability`: batches for Admin/Pharmacist, total only for Cashier)
 
 ## Module 3 — Purchasing & Stock Receiving (Owner: Pawlos Diriba | Branch: `feat/m3-purchasing-receiving`)
 - [x] **US-21** Draft PO CRUD (`/api/purchase-orders`, `suggested-reorder`, unique `OrderNumber`, edit/delete blocked after Draft `BR-16`)
