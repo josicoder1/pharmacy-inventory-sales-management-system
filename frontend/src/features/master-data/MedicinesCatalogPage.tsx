@@ -194,19 +194,18 @@ export function MedicinesCatalogPage() {
   const columns: Column<MedicineResponse>[] = [
     {
       key: 'medicine',
-      header: 'Medicine (Name · Strength · Form)',
+      header: 'Medicine',
       render: (row) => (
         <div>
           <div style={{ fontWeight: 500 }}>{row.medicineName} <span className="text-muted">{row.strength}</span></div>
-          <div className="text-muted" style={{ fontSize: 12 }}>{row.dosageForm} · {row.unit}</div>
+          <div className="text-muted" style={{ fontSize: 12 }}>{row.genericName} · {row.dosageForm} · {row.unit}</div>
         </div>
       ),
     },
-    { key: 'generic', header: 'Generic', render: (row) => <span className="text-muted">{row.genericName}</span> },
     { key: 'category', header: 'Category', render: (row) => row.categoryName },
-    { key: 'price', header: 'Price (ETB)', render: (row) => <div className="mono" style={{ textAlign: 'right' }}>{Number(row.sellingPrice).toFixed(2)}</div> },
-    { key: 'reorder', header: 'Reorder', render: (row) => <div className="mono" style={{ textAlign: 'right' }}>{row.reorderLevel}</div> },
-    { key: 'rx', header: 'Rx', render: (row) => <Badge tone={row.isPrescriptionOnly ? 'warning' : 'neutral'}>{row.isPrescriptionOnly ? 'Prescription' : 'OTC'}</Badge> },
+    { key: 'price', header: 'Price (ETB)', className: 'num-col', render: (row) => <span className="mono">{Number(row.sellingPrice).toFixed(2)}</span> },
+    { key: 'reorder', header: 'Reorder', className: 'num-col', render: (row) => <span className="mono">{row.reorderLevel}</span> },
+    { key: 'rx', header: 'Rx', render: (row) => <Badge tone={row.isPrescriptionOnly ? 'warning' : 'neutral'}>{row.isPrescriptionOnly ? 'Rx' : 'OTC'}</Badge> },
     { key: 'status', header: 'Status', render: (row) => <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge> },
     {
       key: 'action',

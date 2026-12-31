@@ -38,8 +38,9 @@
 
 .inlineActions {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .availabilityTotal {
