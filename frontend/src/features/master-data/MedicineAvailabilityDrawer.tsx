@@ -16,7 +16,16 @@ interface Props {
 function formatDate(value: string) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString();
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function daysUntil(value: string): number | null {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  d.setHours(0, 0, 0, 0);
+  return Math.round((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 export function MedicineAvailabilityDrawer({ open, medicine, canSeeBatches, onClose }: Props) {
@@ -46,58 +55,106 @@ export function MedicineAvailabilityDrawer({ open, medicine, canSeeBatches, onCl
   }, [open, medicine]);
 
   const batchColumns: Column<BatchAvailabilityResponse>[] = [
-    { key: 'batch', header: 'Batch #', render: (row) => <span className="mono">{row.batchNumber}</span> },
-    { key: 'expiry', header: 'Expiry Date', render: (row) => <span className="mono">{formatDate(row.expiryDate)}</span> },
-    { key: 'qty', header: 'Remaining Qty', className: 'num-col', render: (row) => <span className="mono">{row.remainingQuantity}</span> },
+    {
+      key: 'batch',
+      header: 'Batch #',
+      render: (row) => <span className={`mono ${styles.batchNo}`}>{row.batchNumber}</span>,
+    },
+    {
+      key: 'expiry',
+      header: 'Expiry Date',
+      render: (row) => <span className="mono">{formatDate(row.expiryDate)}</span>,
+    },
+    {
+      key: 'status',
+      header: 'Expiry Status',
+      className: styles.centerCol,
+      render: (row) => {
+        const days = daysUntil(row.expiryDate);
+        if (days !== null && days < 0) return <Badge tone="danger">Expired</Badge>;
+        if (days !== null && days <= 90) return <Badge tone="warning">Near Expiry ({days}d)</Badge>;
+        return <Badge tone="success">In Date</Badge>;
+      },
+    },
+    {
+      key: 'qty',
+      header: 'Remaining Qty',
+      className: 'num-col',
+      render: (row) => <span className={`mono ${styles.qtyPill}`}>{row.remainingQuantity}</span>,
+    },
   ];
+
+  const qty = data?.availableQuantity ?? 0;
+  const stockTone = qty <= 0 ? 'danger' : medicine && qty <= medicine.reorderLevel ? 'warning' : 'success';
+  const stockLabel = qty <= 0 ? 'Out of Stock' : medicine && qty <= medicine.reorderLevel ? 'Low Stock' : 'In Stock';
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={medicine ? `Availability · ${medicine.medicineName} ${medicine.strength}` : 'Availability'}
+      title={medicine ? `${medicine.medicineName} · Details` : 'Medicine Details'}
       size="lg"
     >
       <div className={styles.stack}>
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
-        <div className="card" style={{ padding: 16 }}>
-          <div className={styles.availabilityTotal}>
-            <div>
-              <div className="text-muted" style={{ fontSize: 12, marginBottom: 4 }}>Total available quantity</div>
-              <div style={{ fontSize: 28, fontWeight: 700 }} className="mono">
-                {loading ? '…' : data?.availableQuantity ?? 0}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className={styles.detailHero}>
+          <div className={styles.detailAccent} />
+          <div className={styles.detailHeroBody}>
+            <div className={styles.detailHeroLeft}>
               {medicine && (
-                <Badge tone={medicine.isPrescriptionOnly ? 'warning' : 'neutral'}>
-                  {medicine.isPrescriptionOnly ? 'Prescription' : 'OTC'}
-                </Badge>
+                <>
+                  <div className={styles.medTitleRow}>
+                    <span className={styles.detailMedTitle}>{medicine.medicineName}</span>
+                    <span className={styles.medStrength}>{medicine.strength}</span>
+                    <Badge tone={medicine.isPrescriptionOnly ? 'warning' : 'neutral'}>
+                      {medicine.isPrescriptionOnly ? 'Rx Only' : 'OTC'}
+                    </Badge>
+                    {data && <Badge tone={stockTone}>{stockLabel}</Badge>}
+                  </div>
+                  <div className={styles.medSub}>
+                    {medicine.genericName} · {medicine.dosageForm} · {medicine.unit}
+                  </div>
+                  <div className={styles.detailMetaRow}>
+                    <span className={styles.categoryChip}>{medicine.categoryName}</span>
+                    <span className={styles.detailStatChip}>
+                      Price: <strong className="mono">{Number(medicine.sellingPrice).toFixed(2)} ETB</strong>
+                    </span>
+                    <span className={styles.detailStatChip}>
+                      Reorder: <strong className="mono">{medicine.reorderLevel}</strong>
+                    </span>
+                  </div>
+                </>
               )}
-              {data && (
-                <Badge tone={data.availableQuantity > 0 ? 'success' : 'danger'}>
-                  {data.availableQuantity > 0 ? 'In Stock' : 'Out of Stock'}
-                </Badge>
-              )}
+            </div>
+
+            <div className={styles.detailQtyBox}>
+              <div className={styles.detailLabel}>Available Qty</div>
+              <div className={`mono ${styles.detailQtyValue}`}>
+                {loading ? '…' : qty}
+              </div>
             </div>
           </div>
         </div>
 
         {canSeeBatches ? (
           <div>
-            <h3 className="card-title" style={{ marginBottom: 8 }}>Batch breakdown</h3>
-            <p className="text-muted" style={{ fontSize: 12, marginBottom: 12 }}>
-              Batch details are visible to Admin/Pharmacist only. Cost price is not shown here.
-            </p>
-            <DataTable
-              columns={batchColumns}
-              rows={data?.batches ?? []}
-              rowKey={(row) => row.batchId}
-              loading={loading}
-              emptyTitle="No available batches"
-              emptyDescription="There are no non-expired batches with remaining quantity for this medicine."
-            />
+            <div className={styles.detailSectionHead}>
+              <h3 className="card-title">Batch Breakdown</h3>
+              <span className="text-muted" style={{ fontSize: 12 }}>
+                {(data?.batches ?? []).length} active batch{(data?.batches ?? []).length === 1 ? '' : 'es'} · Cost price hidden
+              </span>
+            </div>
+            <div className={styles.sharpTable}>
+              <DataTable
+                columns={batchColumns}
+                rows={data?.batches ?? []}
+                rowKey={(row) => row.batchId}
+                loading={loading}
+                emptyTitle="No available batches"
+                emptyDescription="There are no non-expired batches with remaining quantity for this medicine."
+              />
+            </div>
           </div>
         ) : (
           <AlertBanner tone="info" title="Batch details restricted">
