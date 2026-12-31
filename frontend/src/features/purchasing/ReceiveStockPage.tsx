@@ -494,6 +494,7 @@ export function ReceiveStockPage() {
         <button
           type="button"
           className="link-btn mono"
+          style={{ whiteSpace: 'nowrap' }}
           onClick={() => void handleViewReceiptDetail(row.stockReceiptId)}
         >
           {row.receiptNumber}
@@ -502,8 +503,8 @@ export function ReceiveStockPage() {
     },
     {
       key: 'receiptDate',
-      header: 'Received Date',
-      render: (row) => <span className="text-subtle">{formatDateTime(row.receiptDate)}</span>,
+      header: 'Date',
+      render: (row) => <span className="text-subtle" style={{ whiteSpace: 'nowrap', fontSize: 12 }}>{formatDateTime(row.receiptDate)}</span>,
     },
     {
       key: 'supplier',
@@ -519,26 +520,26 @@ export function ReceiveStockPage() {
     },
     {
       key: 'orderNumber',
-      header: 'Source / PO #',
+      header: 'Source',
       render: (row) =>
         row.orderNumber ? (
-          <Badge tone="info">PO · {row.orderNumber}</Badge>
+          <Badge tone="info">{row.orderNumber}</Badge>
         ) : (
-          <Badge tone="neutral">Direct Delivery</Badge>
+          <Badge tone="neutral">Direct</Badge>
         ),
     },
     {
       key: 'invoice',
-      header: 'Supplier Invoice',
-      render: (row) => <span className="mono">{row.supplierInvoiceNumber ?? '—'}</span>,
+      header: 'Invoice',
+      render: (row) => <span className="mono" style={{ fontSize: 12 }}>{row.supplierInvoiceNumber ?? '—'}</span>,
     },
     {
       key: 'qty',
-      header: 'Qty Received',
+      header: 'Qty',
       className: 'po-num-cell',
       render: (row) => (
-        <span className="mono">
-          {row.totalQuantityReceived} ({row.lineCount} batches)
+        <span className="mono" title={`${row.lineCount} batch${row.lineCount === 1 ? '' : 'es'}`}>
+          {row.totalQuantityReceived} <span className="text-muted" style={{ fontSize: 11 }}>({row.lineCount}b)</span>
         </span>
       ),
     },
@@ -550,7 +551,8 @@ export function ReceiveStockPage() {
     },
     {
       key: 'actions',
-      header: 'Details',
+      header: 'Action',
+      className: 'num-col',
       render: (row) => (
         <Button
           variant="ghost"
