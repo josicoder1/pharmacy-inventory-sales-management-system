@@ -63,30 +63,56 @@ export function MedicineSearchPage() {
       key: 'medicine',
       header: 'Medicine',
       render: (row) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{row.medicineName} <span className="text-muted">{row.strength}</span></div>
-          <div className="text-muted" style={{ fontSize: 12 }}>{row.genericName} · {row.dosageForm}</div>
+        <div className={styles.medCell}>
+          <div className={styles.medTitleRow}>
+            <span className={styles.medName}>{row.medicineName}</span>
+            <span className={styles.medStrength}>{row.strength}</span>
+          </div>
+          <div className={styles.medSub}>
+            {row.genericName} · {row.dosageForm}
+          </div>
         </div>
       ),
     },
-    { key: 'category', header: 'Category', render: (row) => row.categoryName },
-    { key: 'price', header: 'Price (ETB)', render: (row) => <div className="mono" style={{ textAlign: 'right' }}>{Number(row.sellingPrice).toFixed(2)}</div> },
+    {
+      key: 'category',
+      header: 'Category',
+      render: (row) => <span className={styles.categoryChip}>{row.categoryName}</span>,
+    },
+    {
+      key: 'price',
+      header: 'Price (ETB)',
+      className: 'num-col',
+      render: (row) => (
+        <span className={`mono ${styles.priceValue}`}>
+          {Number(row.sellingPrice).toFixed(2)}
+        </span>
+      ),
+    },
     {
       key: 'rx',
-      header: 'Rx Flag',
-      render: (row) => <Badge tone={row.isPrescriptionOnly ? 'warning' : 'neutral'}>{row.isPrescriptionOnly ? 'Prescription' : 'OTC'}</Badge>,
+      header: 'Type',
+      className: styles.centerCol,
+      render: (row) => (
+        <Badge tone={row.isPrescriptionOnly ? 'warning' : 'neutral'}>
+          {row.isPrescriptionOnly ? 'Rx Only' : 'OTC'}
+        </Badge>
+      ),
     },
     {
       key: 'availability',
       header: 'Availability (Total Qty)',
+      className: 'num-col',
       render: (row) => {
-        if (row.availabilityLoading) return <span className="text-muted">Checking...</span>;
+        if (row.availabilityLoading) return <span className="text-muted">Checking…</span>;
         if (row.availableQuantity === null) return <span className="text-muted">Unavailable</span>;
-        const inStock = row.availableQuantity > 0;
+        const qty = row.availableQuantity;
+        const tone = qty <= 0 ? 'danger' : qty <= row.reorderLevel ? 'warning' : 'success';
+        const label = qty <= 0 ? 'Out of Stock' : qty <= row.reorderLevel ? 'Low Stock' : 'In Stock';
         return (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Badge tone={inStock ? 'success' : 'danger'}>{inStock ? 'In Stock' : 'Out of Stock'}</Badge>
-            <span className="mono" style={{ fontSize: 12 }}>{row.availableQuantity}</span>
+          <div className={styles.availabilityCell}>
+            <Badge tone={tone}>{label}</Badge>
+            <span className={`mono ${styles.qtyPill}`}>{qty}</span>
           </div>
         );
       },
@@ -145,14 +171,16 @@ export function MedicineSearchPage() {
             )}
           </div>
         ) : (
-          <DataTable
-            columns={columns}
-            rows={rows}
-            rowKey={(row) => row.medicineId}
-            loading={loading}
-            emptyTitle="No medicines found"
-            emptyDescription="Try a different search."
-          />
+          <div className={styles.sharpTable}>
+            <DataTable
+              columns={columns}
+              rows={rows}
+              rowKey={(row) => row.medicineId}
+              loading={loading}
+              emptyTitle="No medicines found"
+              emptyDescription="Try a different search."
+            />
+          </div>
         )}
 
         <div className={styles.tableMeta}>
