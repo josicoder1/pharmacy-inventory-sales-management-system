@@ -32,19 +32,19 @@ export function ExportButtons({ onExport }: { onExport: (format: ExportFormat) =
   );
 }
 
-export interface BarPoint { label: string; value: number; highlight?: boolean }
+export interface BarPoint { key?: string; label: string; title?: string; value: number; highlight?: boolean }
 
 export function BarChart({ points, showValues = true }: { points: BarPoint[]; showValues?: boolean }) {
   const max = Math.max(...points.map((p) => p.value), 1);
   return (
     <div className="inv-bars">
-      {points.map((p) => (
-        <div key={p.label} className="inv-bar-col">
+      {points.map((p, i) => (
+        <div key={p.key ?? `${p.label}-${i}`} className="inv-bar-col">
           {showValues && <div className="inv-bar-value mono">{p.value === 0 ? '–' : formatMoney(p.value)}</div>}
           <div className="inv-bar-track">
             <div
               className="inv-bar"
-              title={`${p.label}: ${formatMoney(p.value)}`}
+              title={`${p.title ?? p.label}: ${formatMoney(p.value)}`}
               style={{ height: `${(p.value / max) * 100}%`, background: p.highlight ? '#2563eb' : '#bcd0f7' }}
             />
           </div>

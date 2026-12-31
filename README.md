@@ -43,9 +43,36 @@ Web-based pharmacy inventory, purchasing, FEFO batch tracking, counter POS sales
    Later schema changes should use a new named migration instead of recreating `InitialCreate`.
 4. **Run the API & open Swagger:**
    ```bash
-   dotnet run
+   ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5000 dotnet run
    ```
-   Browse to `https://localhost:<port>/swagger` (or check `GET /api/health`).
+   Browse to `http://localhost:5000/swagger` (or check `GET /api/health`).
+
+## Frontend Setup & Run Instructions
+1. **Prerequisites:** Node.js 18+ and npm.
+2. **Navigate to the frontend project and install dependencies:**
+   ```bash
+   cd frontend
+   npm install
+   ```
+3. **Optional environment config:**
+   By default, the client connects to `http://localhost:5000`. To override it:
+   ```bash
+   cp .env.example .env
+   ```
+   and update `VITE_API_BASE_URL`.
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Browse to `http://localhost:5173`.
+5. **Typecheck & production build:**
+   ```bash
+   npm run typecheck && npm run build
+   ```
+
+## Trackers
+- `BACKEND_TRACKER.md` — Backend implementation & verification checklist (`US-01`–`US-32`)
+- `FRONTEND_TRACKER.md` — Frontend implementation & verification checklist (`US-01`–`US-32`)
 
 ## Implemented API foundation
 - `POST /api/auth/login`, authenticated logout, and change password

@@ -113,7 +113,13 @@ function MonthlyTab() {
           <div className="card">
             <h3 className="card-title">Daily trend</h3>
             <BarChart
-              points={data.days.map((d) => ({ label: shortDay(d.date), value: d.netSales, highlight: false }))}
+              points={data.days.map((d) => ({
+                key: d.date,
+                label: String(Number(d.date.slice(8, 10)) || shortDay(d.date)),
+                title: d.date,
+                value: d.netSales,
+                highlight: false,
+              }))}
               showValues={false}
             />
           </div>

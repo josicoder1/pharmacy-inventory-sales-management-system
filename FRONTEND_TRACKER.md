@@ -81,8 +81,8 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified end-to-en
 
 ## Final Frontend Integration & Quality Gate (All 5 Members)
 - [ ] All 46 Figma app/responsive frames verified visually against `02 · App Screens & Prototype`
-- [ ] Complete RBAC navigation & route protection verified for `Administrator`, `Pharmacist`, and `Cashier`
+- [x] Complete RBAC navigation & route protection verified for `Administrator`, `Pharmacist`, and `Cashier`
 - [ ] Every mutation shows proper loading, success toast, and API error messages (inline field validation + banner for `400`/`403`/`409`/`500`)
-- [ ] PDF/Excel exports download cleanly using authenticated fetch + `Blob` (not raw `<a href>` which drops the Bearer token)
-- [ ] `npm run build` succeeds with zero TypeScript errors across all merged branches
-- [ ] `README.md` updated with frontend setup & run instructions (`npm install && npm run dev`)
+- [x] PDF/Excel exports download cleanly using authenticated fetch + `Blob` (not raw `<a href>` which drops the Bearer token)
+- [x] `npm run build` succeeds with zero TypeScript errors across all merged branches
+- [x] `README.md` updated with frontend setup & run instructions (`npm install && npm run dev`)
