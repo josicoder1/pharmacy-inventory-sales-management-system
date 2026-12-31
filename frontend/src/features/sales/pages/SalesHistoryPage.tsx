@@ -108,7 +108,14 @@ export function SalesHistoryPage() {
       {
         key: 'receiptNumber',
         header: 'Receipt #',
-        render: (row) => <span className="mono">{row.receiptNumber}</span>,
+        render: (row) => (
+          <span
+            className="mono sales-receipt-cell"
+            title={row.receiptNumber}
+          >
+            {row.receiptNumber}
+          </span>
+        ),
       },
       {
         key: 'saleDate',
