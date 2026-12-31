@@ -398,6 +398,12 @@ textarea {
   background: #f9fbff;
 }
 
+.data-table th.num-col,
+.data-table td.num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Stat Card ---------- */
 .stat-card {
   background: var(--color-surface);
