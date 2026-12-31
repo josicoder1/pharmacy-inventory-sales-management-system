@@ -50,21 +50,21 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified end-to-en
 
 ## Module 3 — Purchasing & Stock Receiving (Owner: Pawlos Diriba | Branch: `feat/fe-m3-purchasing-receiving`)
 **Figma Frames (5):** `4:940`, `15:1974`, `4:1174`, `5:2590`, `5:2743`
-- [ ] **US-21** Purchase Orders list & Draft CRUD — Admin (`4:940`), Pharmacist (`5:2590`), New Draft PO (`15:1974`) wired to `GET/POST/PUT/DELETE /api/purchase-orders`, multi-status filter, printable PO view, edit/delete disabled after `Draft` (`BR-16`)
-- [ ] **US-21** `"Auto-Fill Low-Stock Items"` button wired to `GET /api/purchase-orders/suggested-reorder`
-- [ ] **US-22** Admin-only PO Approve & Cancel actions (`4:940`) wired to `POST /api/purchase-orders/{id}/approve` and `POST /api/purchase-orders/{id}/cancel` (mandatory reason modal; hidden/disabled for Pharmacist)
-- [ ] **US-06, US-23** Receive Stock Delivery — Admin (`4:1174`) & Pharmacist (`5:2743`) wired to `GET /api/purchase-orders/receivable` and `GET/POST /api/stock-receipts` (direct delivery vs PO-linked mode, expiry > today validation `BR-04`, unique batch #, cost price > 0, partial/full receipt status update)
+- [x] **US-21** Purchase Orders list & Draft CRUD — Admin (`4:940`), Pharmacist (`5:2590`), New Draft PO (`15:1974`) wired to `GET/POST/PUT/DELETE /api/purchase-orders`, multi-status filter, printable PO view, edit/delete disabled after `Draft` (`BR-16`)
+- [x] **US-21** `"Auto-Fill Low-Stock Items"` button wired to `GET /api/purchase-orders/suggested-reorder`
+- [x] **US-22** Admin-only PO Approve & Cancel actions (`4:940`) wired to `POST /api/purchase-orders/{id}/approve` and `POST /api/purchase-orders/{id}/cancel` (mandatory reason modal; hidden/disabled for Pharmacist)
+- [x] **US-06, US-23** Receive Stock Delivery — Admin (`4:1174`) & Pharmacist (`5:2743`) wired to `GET /api/purchase-orders/receivable` and `GET/POST /api/stock-receipts` (direct delivery vs PO-linked mode, expiry > today validation `BR-04`, unique batch #, cost price > 0, partial/full receipt status update)
 
 ---
 
 ## Module 4 — Sales POS, FEFO, Cancellations & Returns (Owner: Borifan Dabasa Erkisa | Branch: `feat/fe-m4-sales-pos-returns`)
 **Figma Frames (12):** `5:903`, `5:1132`, `5:1349`, `15:2141`, `15:2333`, `15:2955`, `6:1590`, `6:1751`, `6:1970`, `15:3129`, `6:2226`, `6:2300`
-- [ ] **US-11, US-25, US-27** New Sale POS — Admin (`5:903`), Pharmacist (`15:2141`), Cashier (`6:1590`), Tablet (`6:2300`), Mobile (`6:2226`) wired to `GET /api/medicines?search=...`, `GET /api/settings`, `POST /api/sales` (live subtotal / discount / VAT-on-discounted-subtotal / grand total preview `BR-10`, payment method `Cash` + change / `Mobile money` / `Bank transfer` + ref, mandatory `PrescriptionReferenceNumber` for `Rx Only` `BR-13`)
-- [ ] **US-24** Discount Validation & Pharmacist/Admin Approval Modal (`6:1751`) triggered when Cashier discount `> MaxCashierDiscount` (mandatory reason + `approverUsername` + `approverPassword` sent to server `BR-09`)
-- [ ] **US-12** Customer Receipt & Reprint — Admin (`5:1132`), Pharmacist (`15:2955`), Cashier (`15:3129`) wired to `GET /api/sales/{saleId}/receipt?reprint=true` with printable stylesheet (`window.print()`)
-- [ ] **US-14** Sales History — Admin/Pharmacist (`5:1349`, `15:2333`, filtered) & Cashier (`6:1970`, own sales only) wired to `GET /api/sales` and `GET /api/sales/{saleId}`
-- [ ] **US-13** Same-day Sale Cancellation modal (`5:1349`, `15:2333`, Admin/Pharmacist only) wired to `POST /api/sales/{saleId}/cancel` (reason required, `BR-11`)
-- [ ] **US-26** 7-day Customer Returns drawer/modal (`5:1349`, `15:2333`, Admin/Pharmacist only) wired to `GET /api/sales/by-receipt/{receiptNumber}/returnable` and `POST /api/returns` (mandatory `isUnopenedConfirmed` checkbox, restock vs write-off summary `BR-17`)
+- [x] **US-11, US-25, US-27** New Sale POS — Admin (`5:903`), Pharmacist (`15:2141`), Cashier (`6:1590`), Tablet (`6:2300`), Mobile (`6:2226`) wired to `GET /api/medicines?search=...`, `GET /api/settings`, `POST /api/sales` (live subtotal / discount / VAT-on-discounted-subtotal / grand total preview `BR-10`, payment method `Cash` + change / `Mobile money` / `Bank transfer` + ref, mandatory `PrescriptionReferenceNumber` for `Rx Only` `BR-13`)
+- [x] **US-24** Discount Validation & Pharmacist/Admin Approval Modal (`6:1751`) triggered when Cashier discount `> MaxCashierDiscount` (mandatory reason + `approverUsername` + `approverPassword` sent to server `BR-09`)
+- [x] **US-12** Customer Receipt & Reprint — Admin (`5:1132`), Pharmacist (`15:2955`), Cashier (`15:3129`) wired to `GET /api/sales/{saleId}/receipt?reprint=true` with printable stylesheet (`window.print()`)
+- [x] **US-14** Sales History — Admin/Pharmacist (`5:1349`, `15:2333`, filtered) & Cashier (`6:1970`, own sales only) wired to `GET /api/sales` and `GET /api/sales/{saleId}`
+- [x] **US-13** Same-day Sale Cancellation modal (`5:1349`, `15:2333`, Admin/Pharmacist only) wired to `POST /api/sales/{saleId}/cancel` (reason required, `BR-11`)
+- [x] **US-26** 7-day Customer Returns drawer/modal (`5:1349`, `15:2333`, Admin/Pharmacist only) wired to `GET /api/sales/by-receipt/{receiptNumber}/returnable` and `POST /api/returns` (mandatory `isUnopenedConfirmed` checkbox, restock vs write-off summary `BR-17`)
 
 ---
 
