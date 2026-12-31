@@ -70,12 +70,12 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified end-to-en
 
 ## Module 5 — Stock Control, Alerts, Movements, Dashboard & Reports (Owner: Sinishaw Bezabih | Branch: `feat/fe-m5-stock-alerts-reports`)
 **Figma Frames (14):** `4:221`, `4:1398`, `4:1626`, `5:695`, `5:1576`, `5:2241`, `5:2893`, `5:3045`, `15:2494`, `15:2662`, `6:2082`, `6:2212`, `6:2246`, `6:2262`
-- [ ] **US-19** Administrator Dashboard (`4:221`) & Tablet view (`6:2262`) wired to `GET /api/dashboard/summary` (4 KPI cards, alerts preview, recent sales, 7-day revenue bar chart, pending PO approvals card)
-- [ ] **US-09, US-10** Pharmacist Home Workspace (`5:2241`), Alerts screens (`4:1626`, `5:2893`), Mobile Alerts (`6:2212`) wired to `GET /api/alerts/low-stock` and `GET /api/alerts/expiry` with PDF/XLSX download (`?export=pdf|xlsx`)
-- [ ] **US-07, US-08, US-18** Stock & Batches / Write-Off / Movement History — Admin (`4:1398`) & Pharmacist (`15:2494`) wired to `GET /api/medicines/{id}/availability`, `GET/POST /api/stock-adjustments` (`Damage`/`Expiry`/`Loss`/`Correction` + required reason), and `GET /api/medicines/{id}/movements` (date filter, SRS labels)
-- [ ] **US-28** Physical Stocktake — Admin (`5:695`), Pharmacist (`5:2893`, `15:2662`) wired to `GET/POST /api/stocktakes`, `GET /api/stocktakes/{id}`, `PUT /api/stocktakes/{id}/counts`, `POST /api/stocktakes/{id}/post` (live variance, lock after `Posted`)
-- [ ] **US-15, US-16, US-17, US-32** Reports Suite — Admin (`5:1576`) & Pharmacist Daily Sales (`5:3045`) wired to `GET /api/reports/daily-sales`, `monthly-sales`, `stock-value` (category filter), `purchases` (date range) with PDF/XLSX Blob downloads
-- [ ] **US-31** Cashier My Shift Summary — Desktop (`6:2082`) & Mobile (`6:2246`) wired to `GET /api/reports/my-shift-summary?date=...` + printable view
+- [x] **US-19** Administrator Dashboard (`4:221`) & Tablet view (`6:2262`) wired to `GET /api/dashboard/summary` (4 KPI cards, alerts preview, recent sales, 7-day revenue bar chart, pending PO approvals card)
+- [x] **US-09, US-10** Pharmacist Home Workspace (`5:2241`), Alerts screens (`4:1626`, `5:2893`), Mobile Alerts (`6:2212`) wired to `GET /api/alerts/low-stock` and `GET /api/alerts/expiry` with PDF/XLSX download (`?export=pdf|xlsx`)
+- [x] **US-07, US-08, US-18** Stock & Batches / Write-Off / Movement History — Admin (`4:1398`) & Pharmacist (`15:2494`) wired to `GET /api/medicines/{id}/availability`, `GET/POST /api/stock-adjustments` (`Damage`/`Expiry`/`Loss`/`Correction` + required reason), and `GET /api/medicines/{id}/movements` (date filter, SRS labels)
+- [x] **US-28** Physical Stocktake — Admin (`5:695`), Pharmacist (`5:2893`, `15:2662`) wired to `GET/POST /api/stocktakes`, `GET /api/stocktakes/{id}`, `PUT /api/stocktakes/{id}/counts`, `POST /api/stocktakes/{id}/post` (live variance, lock after `Posted`)
+- [x] **US-15, US-16, US-17, US-32** Reports Suite — Admin (`5:1576`) & Pharmacist Daily Sales (`5:3045`) wired to `GET /api/reports/daily-sales`, `monthly-sales`, `stock-value` (category filter), `purchases` (date range) with PDF/XLSX Blob downloads
+- [x] **US-31** Cashier My Shift Summary — Desktop (`6:2082`) & Mobile (`6:2246`) wired to `GET /api/reports/my-shift-summary?date=...` + printable view
 
 ---
 
