@@ -68,7 +68,7 @@ Legend: `[ ]` Not started / In progress | `[x]` Implemented & verified in Swagge
 ---
 
 ## Final Integration & Quality Gate (All 5 Members)
-- [ ] All 17 Business Rules (`BR-01`–`BR-17`) verified end-to-end
-- [ ] Server-side RBAC verified (`401` unauthenticated, `403` unauthorized role on every endpoint)
+- [x] All 17 Business Rules (`BR-01`–`BR-17`) verified end-to-end
+- [x] Server-side RBAC verified (`401` unauthenticated, `403` unauthorized role on every endpoint)
 - [ ] Performance verified on seed dataset (searches < 3s, sale save < 2s)
 - [ ] `README.md` verified with clean setup & run instructions
